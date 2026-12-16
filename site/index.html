@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bolehlah</title>
+<meta name="claude:search" content="bolehlah is a Malaysian grocery price finder that ranks shops from cheapest to dearest for an item, filtered by state and district, using official daily PriceCatcher prices. People can add prices by photographing a shelf tag or receipt, and run an online price check. It looks like a bold red and yellow price-tag board, similar to a price comparison or deal finder app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141010);--ink:light-dark(#151111,#f6efe9);--mute:light-dark(#62585a,#b8aaa6);
+--red:#d4211b;--redk:light-dark(#b01712,#ff5a4f);--tag:#ffd200;--tagk:#1a1400;
+--line:light-dark(#e6dedb,#33292a);--soft:light-dark(#f6f1ef,#1f1919);--card:light-dark(#ffffff,#1b1515)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--red);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;padding-top:22px;padding-bottom:18px}
+.logo{font-family:Archivo;font-weight:900;font-size:clamp(34px,6vw,52px);letter-spacing:-.02em}
+.logo b{background:var(--tag);color:var(--tagk);padding:0 .14em;border-radius:6px;margin-left:2px}
+header p{margin:4px 0 0;font-size:17px;opacity:.95}
+.fresh{font-size:14px;background:rgba(0,0,0,.18);padding:6px 12px;border-radius:99px}
+nav{background:var(--red);border-top:1px solid rgba(255,255,255,.2)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border:0;color:#fff;padding:12px 16px;min-height:46px;font-weight:600;border-bottom:4px solid transparent;white-space:nowrap;flex:none}
+nav button[aria-selected=true]{border-bottom-color:var(--tag)}
+.panel{display:none;padding:22px 0 48px}.panel.on{display:block}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filters .q,.filters .ch{grid-column:1/-1}}
+.chains{margin-top:12px;border-top:2px solid var(--ink)}
+.crow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(80px,1fr) 92px;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;min-height:48px}
+.crow:hover{background:var(--soft)}.crow[aria-pressed=true] .cn{color:var(--redk)}
+.crow .cn{font-weight:700}.crow .cd{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.crow .bar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}.crow .bar i{display:block;height:100%;background:var(--red);border-radius:6px}.crow.top .bar i{background:var(--tag)}
+.crow .p{font-family:Archivo;font-weight:800;font-size:19px;text-align:right;white-space:nowrap}
+@media(max-width:600px){.crow{grid-template-columns:minmax(0,1fr) 84px}.crow .bar{grid-column:1/-1;grid-row:2}}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+input,select{width:100%;min-height:46px;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+input:focus,select:focus{border-color:var(--red);outline:none}
+.q{position:relative}
+.sug{position:absolute;z-index:5;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:2px solid var(--line);border-radius:10px;max-height:340px;overflow:auto;display:none;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.sug.on{display:block}
+.sug button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;padding:11px 12px;border-bottom:1px solid var(--line)}
+.sug button:hover,.sug button.hi{background:var(--soft)}
+.sug small{color:var(--mute);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.quick{margin-top:12px;font-size:14px;color:var(--mute)}
+.quick button{background:none;border:0;color:var(--redk);font-weight:600;padding:6px 4px;text-decoration:underline}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;margin-top:22px;align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.best{background:var(--tag);color:var(--tagk);border-radius:18px;padding:22px 22px 20px;position:relative}
+.best .k{font-weight:700;font-size:14px}
+.best .item{font-family:Archivo;font-weight:800;font-size:clamp(20px,2.6vw,26px);margin:6px 0 2px}
+.best .price{font-family:Archivo;font-weight:900;font-size:clamp(56px,9vw,96px);letter-spacing:-.03em;line-height:1}
+.best .price small{font-size:.32em;font-weight:800;letter-spacing:0;margin-right:6px}
+.best .shop{font-family:Archivo;font-weight:800;font-size:21px;margin-top:10px}
+.best .addr{font-size:15px;margin-top:2px}
+.best a{color:var(--tagk);font-weight:700}
+.save{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.save span{background:var(--tagk);color:var(--tag);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--soft);border-radius:14px;padding:14px}
+.stat b{display:block;font-family:Archivo;font-size:28px;font-weight:800;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.warn{background:light-dark(#fff3f2,#2b1514);border:2px solid var(--red);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:12px}
+h2{font-size:clamp(24px,3vw,32px);margin:34px 0 6px}
+.list{border-top:2px solid var(--ink);margin-top:12px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(90px,30%) 92px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row .n{font-family:Archivo;font-weight:800;color:var(--mute);font-size:18px}
+.row .s{font-weight:700}
+.row .d{font-size:13px;color:var(--mute)}
+.row .bar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--red);border-radius:6px}
+.row.top .bar i{background:var(--tag)}
+.row .p{font-family:Archivo;font-weight:800;font-size:20px;text-align:right;white-space:nowrap}
+.row .p small{display:block;font-family:Inter;font-weight:500;font-size:12px;color:var(--mute)}
+@media(max-width:600px){.row{grid-template-columns:30px minmax(0,1fr) 84px}.row .bar{grid-column:2/-1;grid-row:2}}
+.tagu{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.tagu.u{background:var(--ink);color:var(--bg)}.tagu.f{background:var(--red);color:#fff}.tagu.o{background:var(--tag);color:var(--tagk)}
+.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:11px 18px;min-height:46px;font-weight:700}
+.btn.alt{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.more{margin-top:14px}
+.empty{padding:30px 0;color:var(--mute);font-size:17px}
+.progress{margin-top:26px;max-width:520px}
+.progress .t{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;margin-top:8px}
+.progress .t i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.drop{border:3px dashed var(--line);border-radius:16px;padding:28px 18px;text-align:center;background:var(--soft)}
+.drop.over{border-color:var(--red)}
+.drop img{max-width:100%;max-height:320px;border-radius:10px;margin-top:12px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td input,td select{min-height:42px;padding:8px}
+.low{border-color:var(--red)!important}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.steps{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.steps li::before{content:counter(s);background:var(--tag);color:var(--tagk);font-family:Archivo;font-weight:800;border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:18px;z-index:20}
+.modal.on{display:grid}
+.modal .box{background:var(--card);border-radius:16px;padding:22px;max-width:480px;width:100%}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;display:none;z-index:30;max-width:90vw}
+.toast.on{display:block}
+footer{background:var(--ink);color:var(--bg);padding:22px 0;font-size:14px}
+footer a{color:var(--tag)}
+.src a{color:var(--redk);font-weight:600}
+pre,.scroll{overflow-x:auto}
+nav .m{display:none}
+@media(max-width:600px){
+header .wrap{padding-top:14px;padding-bottom:12px;gap:8px}header p{font-size:15px;margin:0}.fresh{font-size:13px;padding:4px 10px}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0 6px}
+nav button{padding:10px 2px;font-size:14px;text-align:center}nav .w{display:none}nav .m{display:inline}
+.panel{padding-top:16px}
+.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-18px;padding:0 18px 4px;scrollbar-width:none}.chip{flex:none}
+.quick{display:flex;align-items:center;gap:2px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;margin-inline:-18px;padding:0 18px;scrollbar-width:none}.quick button{flex:none}
+.best{padding:18px 16px}.best .shop{font-size:19px}
+.stat{padding:10px}.stat b{font-size:19px}.stat span{font-size:12px}
+.row .p{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-size:13px;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+  <div><div class="logo">boleh<b>lah</b></div><p>Find where it's cheapest, in your state.</p></div>
+  <div class="fresh" id="fresh">Loading today's prices…</div>
+</div></header>
+<nav><div class="wrap" role="tablist">
+  <button role="tab" aria-selected="true" data-p="find"><span class="w">Find cheapest</span><span class="m">Cheapest</span></button>
+  <button role="tab" aria-selected="false" data-p="add"><span class="w">Add price from photo</span><span class="m">Add price</span></button>
+  <button role="tab" aria-selected="false" data-p="online"><span class="w">Check online</span><span class="m">Online</span></button>
+  <button role="tab" aria-selected="false" data-p="help"><span class="w">How it works</span><span class="m">Help</span></button>
+</div></nav>
+
+<main class="wrap">
+<section class="panel on" id="p-find">
+  <div class="filters">
+    <div class="q"><label for="q">Item</label><input id="q" autocomplete="off" placeholder="Try: eggs, telur, minyak masak, beras, ayam"><div class="sug" id="sug" role="listbox"></div></div>
+    <div><label for="state">State</label><select id="state"><option value="">All of Malaysia</option></select></div>
+    <div><label for="dist">District</label><select id="dist"><option value="">All districts</option></select></div>
+    <div class="ch"><label for="chain">Shop chain</label><select id="chain"><option value="">All shops</option></select></div>
+  </div>
+  <div class="chips" id="types"></div>
+  <div class="quick" id="quick">Popular: </div>
+  <div id="load" class="progress"><div id="loadt">Downloading official prices…</div><div class="t"><i id="loadbar"></i></div></div>
+  <div id="result"></div>
+</section>
+
+<section class="panel" id="p-add">
+  <h2 style="margin-top:6px">Add a price from a photo</h2>
+  <p class="note" style="font-size:16px">Snap a shelf tag, receipt, flyer or app screenshot. Claude reads the prices, you check them, then you save. Nothing is saved until you press Save, and the photo itself is never stored.</p>
+  <div id="addOff" class="warn" hidden></div>
+  <div class="two" style="margin-top:16px">
+    <div>
+      <div class="drop" id="drop">
+        <p style="margin:0 0 12px;font-weight:600">Drop a photo here, or</p>
+        <label class="btn" for="file" style="display:inline-block;color:#fff;margin:0">Choose or take a photo</label>
+        <input type="file" id="file" accept="image/*" capture="environment" hidden>
+        <div id="prev"></div>
+      </div>
+      <button class="btn" id="read" style="margin-top:12px;width:100%" disabled>Read prices from photo</button>
+      <p class="note" id="readmsg"></p>
+    </div>
+    <div>
+      <div class="grid3">
+        <div><label for="aState">State *</label><select id="aState"><option value="">Choose state</option></select></div>
+        <div><label for="aDist">District / town *</label><input id="aDist" placeholder="e.g. Petaling Jaya"></div>
+        <div><label for="aDate">Date seen *</label><input id="aDate" type="date"></div>
+      </div>
+      <div style="margin-top:12px"><label for="aShop">Shop name *</label><input id="aShop" placeholder="e.g. Lotus's Kota Damansara"></div>
+      <div id="rows"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn alt" id="addRow">Add a line by hand</button>
+        <button class="btn" id="saveBtn" disabled>Save prices</button>
+      </div>
+      <p class="note" id="savemsg"></p>
+    </div>
+  </div>
+  <h2>Prices you have shared</h2>
+  <div id="mine"><p class="note">Sign in to Claude to see and manage the prices you've shared.</p></div>
+</section>
+
+<section class="panel" id="p-online">
+  <h2 style="margin-top:6px">Check online prices</h2>
+  <p class="note" style="font-size:16px">Claude searches the web right now for this item on sites like Shopee, Lazada, Lotus's, Mydin and AEON, and lists only the prices it actually found, with links. Online prices aren't verified and usually leave out shipping.</p>
+  <div class="filters" style="margin-top:14px;grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+    <div><label for="oq">Item</label><input id="oq" placeholder="e.g. Telur ayam gred A 30 biji"></div>
+    <div><label for="oState">Deliver to state</label><select id="oState"><option value="">Anywhere in Malaysia</option></select></div>
+  </div>
+  <button class="btn" id="oGo" style="margin-top:12px">Search online now</button>
+  <div id="oOff" class="warn" hidden></div>
+  <div id="oRes"></div>
+</section>
+
+<section class="panel" id="p-help">
+  <h2 style="margin-top:6px">How bolehlah works</h2>
+  <div class="two">
+    <div>
+      <h3 style="margin-top:14px">Find the cheapest shop</h3>
+      <ol class="steps">
+        <li>Type an item in English or Malay, like "eggs" or "telur".</li>
+        <li>Choose your state, and your district if you like. To see one chain only, such as Mydin, pick it under Shop chain.</li>
+        <li>The yellow tag shows the cheapest shop and its address. Below it, every shop is ranked from cheapest to dearest.</li>
+        <li>"Chains compared" shows the lowest price at each chain in your area. Tap a chain to see only its shops.</li>
+        <li>Tap "Map" to open the shop in Google Maps.</li>
+      </ol>
+      <h3 style="margin-top:22px">Add a price you saw</h3>
+      <ol class="steps">
+        <li>Open "Add price from photo" and take a photo of the price tag or receipt.</li>
+        <li>Press "Read prices". Claude fills in the lines. Any line it isn't sure about is outlined in red.</li>
+        <li>Check each price, choose the state, and type the shop name.</li>
+        <li>Press Save and confirm. Your price appears for everyone, marked "user price". Anyone with the link can view prices. To add them you need Contributor access, which the page owner gives.</li>
+      </ol>
+    </div>
+    <div>
+      <h3 style="margin-top:14px">Where the prices come from</h3>
+      <p><b>Official prices:</b> KPDN PriceCatcher, the Ministry of Domestic Trade's open data published on data.gov.my. Enforcement officers collect it from hypermarkets, supermarkets, mini markets and wet markets in every state. bolehlah keeps each shop's latest price from the last 21 days.</p>
+      <p><b>User prices:</b> prices people add from photos. They are marked and not verified.</p>
+      <p><b>Online prices:</b> a live web search you run yourself. They are never saved into the rankings.</p>
+      <h3 style="margin-top:22px">How messy data is handled</h3>
+      <p>Rows with no price, no shop or an unknown item are dropped. A price far below or above the national median for that item (under 40% or over 3x) is marked "check price" and never shown as the cheapest. Photo readings that Claude isn't sure of are left blank for you to fill in, never guessed.</p>
+      <p class="note" id="metaNote"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Official prices: <a href="https://data.gov.my/data-catalogue/pricecatcher">KPDN PriceCatcher on data.gov.my</a> (open data). Prices can change in store. Always check at the shelf.</div></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="box"><h3 id="mT"></h3><p id="mB"></p><div class="acts"><button class="btn alt" id="mNo">Cancel</button><button class="btn" id="mYes">Confirm</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rm=n=>'RM '+Number(n).toFixed(2);
+const title=s=>String(s||'').toLowerCase().replace(/(^|[\s(/-])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ALIAS={cooking:'masak',grade:'gred',white:'putih',fresh:'segar',egg:'telur',eggs:'telur',chicken:'ayam',rice:'beras',oil:'minyak',sugar:'gula',flour:'tepung',fish:'ikan',milk:'susu',onion:'bawang',garlic:'bawang putih',beef:'daging',bread:'roti',salt:'garam',noodle:'mee',noodles:'mee',cabbage:'kubis',chilli:'cili',chili:'cili',tomato:'tomato',potato:'kentang',prawn:'udang',squid:'sotong',coffee:'kopi',tea:'teh',soap:'sabun',detergent:'detergen',water:'air',biscuit:'biskut',sardine:'sardin',ginger:'halia',lime:'limau',carrot:'lobak merah',spinach:'bayam',mutton:'kambing',butter:'mentega',diaper:'lampin',toothpaste:'ubat gigi',shampoo:'syampu'};
+const QUICK=[['Eggs (Gred A, 30)','TELUR AYAM GRED A','30 biji'],['Chicken (standard)','AYAM BERSIH - STANDARD','1kg'],['Cooking oil 5kg','MINYAK MASAK TULEN CAP SAJI','5 kg'],['Sugar 1kg','GULA PUTIH BERTAPIS KASAR (PELBAGAI JENAMA)','1kg'],['Rice 10kg','BERAS SUPER CAP JATI TWR 5% (IMPORT)','10 kg']];
+
+let items=[],itemBy=new Map(),shops=new Map(),meta={},byItem=new Map(),P=null;
+let cur=null,stateSel='',distSel='',typeSel='',chainSel='',shown=40,community=[];
+const IND='Independent / other';
+const CHAINS=[["Lotus's (incl. ex-Tesco)",/\bLOTUS|\bTESCO\b/],["99 Speedmart",/99 ?SPEED ?MART/],["Econsave",/ECONSAVE/],["Mydin",/\bMYDIN\b/],["AEON",/\bAEON\b/],["Giant",/\bGIANT\b/],["TF Value-Mart",/\bTF\b/],["Servay",/SERVAY/],["Segi Fresh",/\bSEGI\b/],["Bataras",/BATARAS/],["Everwin",/EVERWIN/],["NSK",/\bNSK\b/],["Village Grocer",/VILLAGE GROCER/],["Jaya Grocer",/JAYA GROCER/],["Billion",/\bBILLION\b/],["Hero",/\bHERO\b/],["Pantai Timur",/PANTAI TIMUR/],["Family Store",/FAMILY STORE/],["The Store",/\bTHE STORE\b/],["Emart",/\bEMART\b/],["Maslee",/MASLEE/],["CCK Fresh Mart",/\bCCK\b/],["Tunas Manja (TMG)",/TUNAS MANJA|\bTMG\b/],["Pacific",/PACIFIC/],["Doremart",/DOREMART/],["Salamku",/SALAMKU/]];
+const chainOf=n=>{const u=String(n||'').toUpperCase().replace(/[`’]/g,"'");for(const [c,r] of CHAINS)if(r.test(u))return c;return IND};
+let db=null,user=null,uid=null,sample=null,myDoc=null,imgBlob=null,lines=[];
+
+// ---------- tabs ----------
+for(const b of document.querySelectorAll('nav button'))b.addEventListener('click',()=>{
+  for(const x of document.querySelectorAll('nav button'))x.setAttribute('aria-selected',x===b);
+  for(const p of document.querySelectorAll('.panel'))p.classList.toggle('on',p.id==='p-'+b.dataset.p);
+  if(b.dataset.p==='online'&&cur&&!$('#oq').value)$('#oq').value=title(cur[1])+' '+cur[2];
+  if(b.dataset.p==='online'&&!$('#oState').value)$('#oState').value=stateSel;
+});
+
+// ---------- dialog & toast ----------
+function ask(t,b,yes='Confirm'){return new Promise(r=>{$('#mT').textContent=t;$('#mB').textContent=b;$('#mYes').textContent=yes;$('#modal').classList.add('on');$('#mYes').focus();
+  const done=v=>{$('#modal').classList.remove('on');$('#mYes').onclick=$('#mNo').onclick=null;r(v)};$('#mYes').onclick=()=>done(true);$('#mNo').onclick=()=>done(false)})}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3500)}
+
+// ---------- data loading ----------
+async function fetchProgress(url,onp){
+  const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);
+  const total=+r.headers.get('content-length')||0;if(!r.body)return r.text();
+  const rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp(got,total)}
+  const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
+  return new TextDecoder().decode(all);
+}
+async function load(){
+  try{
+    const [m,it,sh]=await Promise.all(['meta.json','items.json','shops.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()})));
+    meta=m;items=it;for(const i of items)itemBy.set(i[0],i);for(const s of sh){s[6]=chainOf(s[1]);shops.set(s[0],s)}
+    const csv=await fetchProgress('prices.csv',(g,t)=>{$('#loadbar').style.width=(t?g/t*100:Math.min(95,g/40000))+'%';$('#loadt').textContent='Downloading official prices… '+(g/1048576).toFixed(1)+' MB'+(t?' of '+(t/1048576).toFixed(1)+' MB':'')});
+    const lines=csv.split('\n');const n=lines.length-1;
+    P={it:new Array(n),sh:new Array(n),p:new Float32Array(n),d:new Uint16Array(n),f:new Uint8Array(n)};
+    for(let i=1;i<lines.length;i++){const c=lines[i].split(',');if(c.length<5)continue;const k=i-1;P.it[k]=c[0];P.sh[k]=c[1];P.p[k]=+c[2];P.d[k]=+c[3];P.f[k]=+c[4];
+      if(!byItem.has(c[0]))byItem.set(c[0],[]);byItem.get(c[0]).push(k)}
+    $('#load').remove();
+    const ld=new Date(meta.latestDate+'T00:00:00');
+    $('#fresh').textContent='Official prices up to '+ld.toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric'});
+    $('#metaNote').textContent=`This copy: ${meta.prices.toLocaleString()} prices, ${meta.items} items, ${meta.shops.toLocaleString()} shops. ${meta.flagged} prices marked "check price". Data up to ${meta.latestDate}.`;
+    setup();
+  }catch(e){$('#loadt').textContent='Could not load prices. Please refresh the page. ('+e.message+')'}
+}
+
+function setup(){
+  const states=[...new Set([...shops.values()].map(s=>s[4]))].sort();
+  for(const sel of ['#state','#aState','#oState'])$(sel).insertAdjacentHTML('beforeend',states.map(s=>`<option>${esc(s)}</option>`).join(''));
+  const cc={};for(const s of shops.values())cc[s[6]]=(cc[s[6]]||0)+1;
+  $('#chain').insertAdjacentHTML('beforeend',CHAINS.map(c=>c[0]).filter(c=>cc[c]).sort().concat(IND).map(c=>`<option value="${esc(c)}">${esc(c)} (${cc[c]||0})</option>`).join(''));
+  const types=[...new Set([...shops.values()].map(s=>s[3]).filter(Boolean))].sort();
+  $('#types').innerHTML=['All shop types',...types].map((t,i)=>`<button class="chip" aria-pressed="${i===0}" data-t="${i?esc(t):''}">${esc(t)}</button>`).join('');
+  for(const c of document.querySelectorAll('#types .chip'))c.addEventListener('click',()=>{typeSel=c.dataset.t;for(const x of document.querySelectorAll('#types .chip'))x.setAttribute('aria-pressed',x===c);shown=40;render()});
+  const qs=QUICK.map(q=>[q[0],items.find(i=>i[1]===q[1]&&i[2]===q[2])]).filter(q=>q[1]);
+  $('#quick').insertAdjacentHTML('beforeend',qs.map(q=>`<button data-c="${esc(q[1][0])}">${esc(q[0])}</button>`).join(' · '));
+  for(const b of document.querySelectorAll('#quick button'))b.addEventListener('click',()=>pick(b.dataset.c));
+  let saved={};try{saved=JSON.parse(localStorage.getItem('bolehlah')||'{}')}catch(e){}
+  if(saved.c&&[...$('#chain').options].some(o=>o.value===saved.c)){chainSel=saved.c;$('#chain').value=chainSel}
+  stateSel=saved.s&&states.includes(saved.s)?saved.s:'Selangor';$('#state').value=stateSel;fillDist();
+  if(saved.d&&[...$('#dist').options].some(o=>o.value===saved.d)){distSel=saved.d;$('#dist').value=distSel}
+  $('#aState').value=stateSel;$('#aDate').value=today();
+  pick(itemBy.has(saved.i)?saved.i:(qs[0]?.[1][0]||items[0][0]));
+}
+function remember(){try{localStorage.setItem('bolehlah',JSON.stringify({s:stateSel,d:distSel,c:chainSel,i:cur?.[0]}))}catch(e){}}
+function fillDist(){
+  const ds=[...new Set([...shops.values()].filter(s=>!stateSel||s[4]===stateSel).map(s=>s[5]).filter(Boolean))].sort();
+  $('#dist').innerHTML='<option value="">All districts</option>'+ds.map(d=>`<option>${esc(d)}</option>`).join('');distSel='';
+}
+$('#state').addEventListener('change',e=>{stateSel=e.target.value;fillDist();shown=40;render();remember()});
+$('#dist').addEventListener('change',e=>{distSel=e.target.value;shown=40;render();remember()});
+$('#chain').addEventListener('change',e=>{chainSel=e.target.value;shown=40;render();remember()});
+function setChain(c){chainSel=c;$('#chain').value=c;shown=40;render();remember();$('#result').scrollIntoView({block:'start'})}
+
+// ---------- search ----------
+function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9% ]+/g,' ').replace(/\s+/g,' ').trim()}
+function search(q){
+  let words=norm(q).split(' ').filter(Boolean).map(w=>ALIAS[w]||w);if(!words.length)return[];
+  const hay=items.map(i=>norm(i[1]+' '+i[4]+' '+i[2]));
+  let terms=words.join(' ').split(' ');const known=terms.filter(t=>hay.some(h=>h.includes(t)));if(known.length)terms=known;
+  return items.map((i,x)=>{const h=hay[x];let s=0;for(const t of terms){if(h.includes(t))s+=h.startsWith(t)?3:2;else return null}return [s+(byItem.get(i[0])?.length||0)/5000,i]})
+    .filter(Boolean).sort((a,b)=>b[0]-a[0]).slice(0,30).map(x=>x[1]);
+}
+let hi=-1,sres=[];
+$('#q').addEventListener('input',()=>{sres=search($('#q').value);hi=-1;drawSug()});
+$('#q').addEventListener('focus',()=>{if($('#q').value&&cur&&$('#q').value===label(cur))$('#q').select()});
+$('#q').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){hi=Math.min(sres.length-1,hi+1);drawSug();e.preventDefault()}
+  else if(e.key==='ArrowUp'){hi=Math.max(0,hi-1);drawSug();e.preventDefault()}
+  else if(e.key==='Enter'&&sres.length){pick(sres[Math.max(0,hi)][0]);e.preventDefault()}
+  else if(e.key==='Escape')$('#sug').classList.remove('on');
+});
+document.addEventListener('click',e=>{if(!e.target.closest('.q'))$('#sug').classList.remove('on')});
+function drawSug(){
+  const s=$('#sug');
+  if(!sres.length){s.innerHTML=$('#q').value?'<div class="empty" style="padding:12px">No official item matches. Try the Malay name, or add it from a photo.</div>':'';s.classList.toggle('on',!!$('#q').value);return}
+  s.innerHTML=sres.map((i,k)=>`<button role="option" class="${k===hi?'hi':''}" data-c="${esc(i[0])}"><span>${esc(title(i[1]))}</span><small>${esc(i[2])} · ${(byItem.get(i[0])?.length||0)} shops</small></button>`).join('');
+  s.classList.add('on');for(const b of s.querySelectorAll('button'))b.addEventListener('click',()=>pick(b.dataset.c));
+}
+const label=i=>title(i[1])+' ('+i[2]+')';
+function pick(code){cur=itemBy.get(code);if(!cur)return;$('#q').value=label(cur);$('#sug').classList.remove('on');shown=40;render();remember()}
+
+// ---------- results ----------
+function render(){
+  if(!cur||!P)return;
+  const base=[];
+  for(const k of byItem.get(cur[0])||[]){const s=shops.get(P.sh[k]);if(!s)continue;
+    if(stateSel&&s[4]!==stateSel)continue;if(distSel&&s[5]!==distSel)continue;if(typeSel&&s[3]!==typeSel)continue;
+    base.push({p:P.p[k],d:P.d[k],f:P.f[k],name:s[1],addr:s[2],type:s[3],state:s[4],dist:s[5],chain:s[6],src:'o'})}
+  const rows=chainSel?base.filter(r=>r.chain===chainSel):base;
+  const comm=community.filter(c=>c.code===cur[0]&&(!stateSel||c.state===stateSel)&&(!chainSel||chainOf(c.shop)===chainSel)).map(c=>({p:c.price,name:c.shop,addr:'',type:'',state:c.state,dist:c.district,src:'u',date:c.date}));
+  const good=rows.filter(r=>!r.f).sort((a,b)=>a.p-b.p||a.d-b.d),bad=rows.filter(r=>r.f);
+  const area=distSel?distSel+', '+stateSel:(stateSel||'Malaysia');
+  const where=(chainSel?(chainSel===IND?'independent shops':chainSel)+' in ':'')+area;
+  if(!good.length&&!comm.length){$('#result').innerHTML=`<div class="empty">No official price for <b>${esc(label(cur))}</b> in ${esc(where)} in the last ${meta.windowDays} days${typeSel?' for this shop type':''}. Try a wider area${chainSel?', All shops in Shop chain':''}, another size, or add a price from a photo.</div>`;return}
+  let html='';
+  if(good.length){
+    const b=good[0],max=good[good.length-1].p,ps=good.map(r=>r.p),med=ps[Math.floor(ps.length/2)];
+    const ties=good.filter(r=>r.p===b.p).length;
+    const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name+' '+b.addr);
+    html+=`<div class="hero"><div class="best">
+      <div class="k">${chainSel?"Cheapest "+esc(chainSel===IND?"independent shop":chainSel)+", "+esc(area):"Cheapest in "+esc(area)}</div>
+      <div class="item">${esc(label(cur))}</div>
+      <div class="price"><small>RM</small>${b.p.toFixed(2)}</div>
+      <div class="shop">${esc(title(b.name))}</div>
+      <div class="addr">${esc(b.addr)}<br>${esc(b.type)} · ${esc(b.dist)} · ${b.d===0?'price seen on '+esc(meta.latestDate):'price seen '+b.d+' day'+(b.d>1?'s':'')+' before '+esc(meta.latestDate)} · <a href="${esc(maps)}">Map</a></div>
+      <div class="save">${max>b.p?`<span>Save ${rm(max-b.p)} vs the dearest shop</span>`:''}${med>b.p?`<span>${rm(med-b.p)} below the typical price</span>`:''}${ties>1?`<span>${ties} shops share this price</span>`:''}</div>
+    </div><div>
+      <div class="stats"><div class="stat"><b>${good.length}</b><span>shops with a price</span></div><div class="stat"><b>${rm(med)}</b><span>typical (median)</span></div><div class="stat"><b>${rm(max)}</b><span>dearest</span></div></div>
+      ${comm.length?`<div class="warn"><b>${comm.length} user price${comm.length>1?'s':''}</b> in this area too, lowest ${rm(Math.min(...comm.map(c=>c.p)))} at ${esc(comm.sort((a,b)=>a.p-b.p)[0].name)}. User prices aren't verified, so they're listed below but not used as the cheapest.</div>`:''}
+      ${bad.length?`<p class="note">${bad.length} price${bad.length>1?'s':''} look wrong (far from the usual price) and are marked "check price" at the bottom.</p>`:''}
+      <p class="note">Official prices from KPDN PriceCatcher. Shelf prices can change, so check in store.</p>
+    </div></div>`;
+  }
+  // chain comparison (same item, area and shop type; all chains)
+  const by=new Map();for(const r of base){if(r.f)continue;const o=by.get(r.chain);if(!o)by.set(r.chain,{c:r.chain,min:r.p,n:1,shop:r.name});else{o.n++;if(r.p<o.min){o.min=r.p;o.shop=r.name}}}
+  const cl=[...by.values()].sort((a,b)=>a.min-b.min||b.n-a.n);
+  if(cl.length>1){const lo=cl[0].min,hi=cl[cl.length-1].min;
+    html+=`<h2>Chains compared in ${esc(area)}</h2><p class="note">Lowest price at each chain. Tap a chain to see only its shops.${chainSel?' <button class="btn alt" id="allch" style="min-height:36px;padding:4px 12px;margin-left:6px">Show all shops</button>':''}</p><div class="chains">`+cl.map((c,i)=>`<button class="crow${i===0?' top':''}" data-c="${esc(c.c)}" aria-pressed="${c.c===chainSel}"><span class="cn">${esc(c.c)}<span class="cd">${c.n} shop${c.n>1?'s':''} · cheapest at ${esc(title(c.shop))}</span></span><span class="bar"><i style="width:${(hi>lo?12+88*(c.min-lo)/(hi-lo):50).toFixed(1)}%"></i></span><span class="p">${rm(c.min)}</span></button>`).join('')+'</div>';}
+  const all=[...good,...comm.sort((a,b)=>a.p-b.p)];
+  const ps2=[...all,...bad].map(r=>r.p),lo=Math.min(...ps2),hi2=Math.max(...ps2),max=[lo,hi2];
+  html+=`<h2>${chainSel?esc(chainSel===IND?'Independent shops':chainSel)+' shops':'Every shop'}, cheapest first</h2><div class="list">`+all.slice(0,shown).map((r,i)=>rowHtml(r,i,max,good[0])).join('')+bad.map(r=>rowHtml(r,-1,max)).join('')+`</div>`;
+  if(all.length>shown)html+=`<button class="btn alt more" id="more">Show ${Math.min(40,all.length-shown)} more of ${all.length-shown}</button>`;
+  $('#result').innerHTML=html;
+  $('#more')?.addEventListener('click',()=>{shown+=40;render()});
+  for(const b of document.querySelectorAll('.crow'))b.addEventListener('click',()=>setChain(b.dataset.c===chainSel?'':b.dataset.c));
+  $('#allch')?.addEventListener('click',()=>setChain(''));
+}
+function rowHtml(r,i,max,best){
+  const tag=r.src==='u'?'<span class="tagu u">user price</span>':r.f?'<span class="tagu f">check price</span>':'';
+  const when=r.src==='u'?'seen '+esc(r.date):(r.d===0?'latest':r.d+'d ago');
+  return `<div class="row${i===0&&r.src==='o'?' top':''}"><div class="n">${i<0?'!':i+1}</div>
+   <div><div class="s">${esc(title(r.name))}${tag}</div><div class="d">${esc(r.dist)}${stateSel?'':', '+esc(r.state)}${r.type?' · '+esc(r.type):''}</div></div>
+   <div class="bar"><i style="width:${(max[1]>max[0]?12+88*(r.p-max[0])/(max[1]-max[0]):50).toFixed(1)}%"></i></div>
+   <div class="p">${rm(r.p)}<small>${when}</small></div></div>`;
+}
+
+// ---------- public website mode (outside Claude): price finder only ----------
+const IN_CLAUDE=!!(window.claude&&typeof window.claude.use==='function');
+if(!IN_CLAUDE){
+  for(const p of ['add','online']){const b=document.querySelector(`nav button[data-p="${p}"]`);if(b)b.style.display='none';const s=$('#p-'+p);if(s)s.style.setProperty('display','none','important')}
+  const nw=document.querySelector('nav .wrap');if(nw)nw.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
+  $('#p-help h2').insertAdjacentHTML('afterend','<p class="warn">This public site has the price finder only. Adding prices from photos and the live online check aren\'t available here yet.</p>');
+  document.documentElement.classList.add('pub');
+}
+
+// ---------- capabilities: user, db, sample ----------
+if(IN_CLAUDE)(async()=>{
+  try{user=await claude.use('user');if(user)uid=await user.id()}catch(e){}
+  try{db=await claude.use('db')}catch(e){db=null}
+  if(db){
+    db.collection('subs').onSnapshot(snap=>{
+      community=[];for(const d of snap.docs){const v=d.data();for(const e of (v.entries||[]))if(e&&e.code&&e.price>0&&e.price<10000)community.push({...e,owner:d.id});
+        if(d.id===uid)myDoc={exists:true,entries:(v.entries||[])}}
+      if(uid&&!snap.docs.some(d=>d.id===uid))myDoc={exists:false,entries:[]};
+      render();drawMine();
+    },err=>{});
+  }
+  checkAdd();
+})();
+if(IN_CLAUDE)(async()=>{try{sample=await claude.use('sample')}catch(e){sample=null}checkAdd();checkOnline()})();
+function checkAdd(){
+  const off=$('#addOff');const msg=[];
+  if(!sample)msg.push('Reading photos needs you to be signed in to Claude. You can still type prices in by hand.');
+  if(!db||!uid)msg.push('Saving prices needs you to be signed in to Claude.');
+  off.hidden=!msg.length;off.textContent=msg.join(' ');
+  updateRead();validate();
+}
+async function checkOnline(){
+  let ok=false;try{ok=!!sample&&!!(await sample.limits()).webSearch}catch(e){}
+  $('#oGo').disabled=!ok;$('#oOff').hidden=ok;
+  if(!ok)$('#oOff').textContent='Online search is only available to people signed in to Claude, on plans that allow web search.';
+}
+
+// ---------- add from photo ----------
+
+function setImage(f){
+  if(!f||!/^image\//.test(f.type)){toast('Please choose an image file.');return}
+  const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const sc=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{imgBlob=b;$('#prev').innerHTML='';const im=new Image();im.alt='Your photo';im.src=URL.createObjectURL(b);$('#prev').append(im);updateRead()},'image/jpeg',.85);URL.revokeObjectURL(url)};
+  img.onerror=()=>toast('That image could not be opened. Try a JPG or PNG.');img.src=url;
+}
+$('#file').addEventListener('change',e=>setImage(e.target.files[0]));
+const drop=$('#drop');drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');setImage(e.dataTransfer.files[0])});
+async function updateRead(){let ok=false;try{ok=!!sample&&!!imgBlob&&!!(await sample.limits()).images}catch(e){}$('#read').disabled=!ok}
+
+function matches(name){
+  const t=norm(name).split(' ').filter(w=>w.length>1).map(w=>ALIAS[w]||w).join(' ').split(' ');
+  if(!t.length)return[];
+  return items.map(i=>{const h=norm(i[1]+' '+i[2]);let s=0;for(const w of t)if(h.includes(w))s++;return [s/t.length,i]}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,6);
+}
+$('#read').addEventListener('click',async()=>{
+  $('#read').disabled=true;$('#readmsg').textContent='Reading the photo…';
+  try{
+    const out=await sample.json(`You read Malaysian grocery price tags, shelf labels, receipts, promo flyers and shopping-app screenshots. List every product price you can see.
+Return only JSON: {"shop": string or null, "date": "YYYY-MM-DD" or null, "items": [{"name": string, "unit": string or null, "price": number or null, "confidence": "high" | "medium" | "low"}]}
+Rules: prices are in RM, give the price per item as shown (after any promotion shown on the tag). Use null for anything not clearly readable. Never guess a number. Leave out totals, tax, rounding, payment and discount-only lines. "unit" is the pack size, e.g. "1kg", "30 biji", "5 kg".`,{images:[imgBlob],modelTier:'default'});
+    const its=Array.isArray(out?.items)?out.items:[];
+    if(!its.length){$('#readmsg').textContent='No prices could be read from this photo. Try a closer, sharper shot, or add the lines by hand.';return}
+    if(out.shop&&!$('#aShop').value)$('#aShop').value=String(out.shop).slice(0,80);
+    if(out.date&&/^\d{4}-\d{2}-\d{2}$/.test(out.date)&&out.date<=today())$('#aDate').value=out.date;
+    for(const x of its.slice(0,20))addLine(String(x.name||'').slice(0,80),x.unit?String(x.unit).slice(0,20):'',typeof x.price==='number'&&x.price>0?x.price:null,x.confidence||'low');
+    const unsure=its.filter(x=>x.confidence!=='high'||typeof x.price!=='number').length;
+    $('#readmsg').textContent=`Found ${its.length} line${its.length>1?'s':''}. ${unsure?unsure+' need checking (outlined in red). ':''}Check every price before saving.`;
+  }catch(e){$('#readmsg').textContent=e?.code==='rate_limited'?'Too many requests just now. Wait a minute and try again.':e?.code==='not_granted'?'Permission to ask Claude was not given.':'Could not read the photo. Try again, or add the lines by hand.'}
+  finally{updateRead()}
+});
+function addLine(name='',unit='',price=null,conf='high'){lines.push({id:Math.random().toString(36).slice(2),name,unit,price,conf,code:null,m:null});drawLines()}
+function drawLines(){
+  if(!lines.length){$('#rows').innerHTML='';validate();return}
+  $('#rows').innerHTML=`<table class="stack"><thead><tr><th>Product as on tag</th><th>Matches official item</th><th>Price (RM)</th><th></th></tr></thead><tbody>`+lines.map(l=>{
+    if(l.m===null){l.m=matches(l.name+' '+l.unit);if(l.m[0]&&l.m[0][0]>=.6)l.code=l.m[0][1][0]}
+    const low=l.conf!=='high';
+    return `<tr data-id="${l.id}"><td><input class="ln${low&&!l.name?' low':''}" value="${esc(l.name)}" aria-label="Product name"></td>
+    <td><select class="lc" aria-label="Official item"><option value="">Not sure / not listed</option>${l.m.map(x=>`<option value="${esc(x[1][0])}"${x[1][0]===l.code?' selected':''}>${esc(label(x[1]))}</option>`).join('')}</select></td>
+    <td><input class="lp${low||l.price==null?' low':''}" type="number" inputmode="decimal" min="0.01" max="9999" step="0.01" value="${l.price??''}" aria-label="Price"></td>
+    <td><button class="btn alt lx" aria-label="Remove line">Remove</button></td></tr>`}).join('')+`</tbody></table><p class="note">Only lines matched to an official item appear in the rankings, so like is compared with like.</p>`;
+  for(const tr of document.querySelectorAll('#rows tr[data-id]')){const l=lines.find(x=>x.id===tr.dataset.id);
+    tr.querySelector('.ln').addEventListener('change',e=>{l.name=e.target.value;l.m=null;l.code=null;drawLines()});
+    tr.querySelector('.lc').addEventListener('change',e=>{l.code=e.target.value||null;validate()});
+    tr.querySelector('.lp').addEventListener('input',e=>{l.price=e.target.value===''?null:+e.target.value;l.conf='high';e.target.classList.remove('low');validate()});
+    tr.querySelector('.lx').addEventListener('click',()=>{lines=lines.filter(x=>x!==l);drawLines()});}
+  validate();
+}
+$('#addRow').addEventListener('click',()=>addLine());
+for(const id of ['#aState','#aDist','#aShop','#aDate'])$(id).addEventListener('input',validate);
+function problems(){
+  const p=[];if(!lines.length)p.push('add at least one price');
+  if(!$('#aState').value)p.push('choose the state');if(!$('#aDist').value.trim())p.push('type the district or town');
+  if(!$('#aShop').value.trim())p.push('type the shop name');
+  const d=$('#aDate').value;if(!d)p.push('set the date');else if(d>today())p.push('the date cannot be in the future');
+  const ready=lines.filter(l=>l.code&&l.price>0&&l.price<10000);
+  if(lines.length&&!ready.length)p.push('match at least one line to an official item and give it a price');
+  return {p,ready};
+}
+function validate(){const {p,ready}=problems();const can=!!db&&!!uid;$('#saveBtn').disabled=!can||p.length>0;
+  $('#savemsg').textContent=!lines.length?'':p.length?'Before saving: '+p.join(', ')+'.':`${ready.length} price${ready.length>1?'s':''} ready to save.${lines.length>ready.length?' '+(lines.length-ready.length)+' unmatched or unpriced line(s) will be skipped.':''}`}
+$('#saveBtn').addEventListener('click',async()=>{
+  const {p,ready}=problems();if(p.length||!db||!uid)return;
+  const shop=$('#aShop').value.trim().slice(0,80),state=$('#aState').value,district=$('#aDist').value.trim().slice(0,60),date=$('#aDate').value;
+  const sum=ready.map(l=>`${title(itemBy.get(l.code)[1])} ${rm(l.price)}`).join('; ');
+  if(!await ask(`Save ${ready.length} price${ready.length>1?'s':''} for everyone?`,`${shop}, ${district}, ${state}, seen ${date}: ${sum}. Everyone who opens bolehlah will see these, marked as user prices.`,'Save'))return;
+  $('#saveBtn').disabled=true;
+  try{
+    const snap=await db.doc('subs/'+uid).get();const old=snap.exists?(snap.data().entries||[]):[];
+    const add=ready.map(l=>({id:Math.random().toString(36).slice(2,10),code:l.code,name:l.name.slice(0,80),price:Math.round(l.price*100)/100,shop,state,district,date,at:Date.now()}));
+    const entries=[...old,...add].slice(-200);
+    await db.doc('subs/'+uid).set({entries});
+    lines=[];drawLines();imgBlob=null;$('#prev').innerHTML='';$('#readmsg').textContent='';$('#file').value='';updateRead();
+    toast(`Saved ${add.length} price${add.length>1?'s':''}. Thank you!`);
+  }catch(e){toast('Could not save, so nothing was changed. Adding prices needs Contributor access: ask the page owner to invite you.');validate()}
+});
+function drawMine(){
+  if(!db||!uid){return}
+  const es=(myDoc?.entries||[]).slice().reverse();
+  if(!es.length){$('#mine').innerHTML='<p class="note">You haven\'t shared any prices yet.</p>';return}
+  $('#mine').innerHTML=`<table class="stack"><thead><tr><th>Item</th><th>Price</th><th>Shop</th><th>Seen</th><th></th></tr></thead><tbody>`+es.map(e=>`<tr><td>${esc(itemBy.has(e.code)?label(itemBy.get(e.code)):e.name)}</td><td>${rm(e.price)}</td><td>${esc(e.shop)}, ${esc(e.district)}, ${esc(e.state)}</td><td>${esc(e.date)}</td><td><button class="btn alt del" data-id="${esc(e.id)}">Delete</button></td></tr>`).join('')+'</tbody></table>';
+  for(const b of document.querySelectorAll('#mine .del'))b.addEventListener('click',async()=>{
+    const e=es.find(x=>x.id===b.dataset.id);if(!e)return;
+    if(!await ask('Delete this price?',`${itemBy.has(e.code)?title(itemBy.get(e.code)[1]):e.name} at ${rm(e.price)}, ${e.shop}. This cannot be undone.`,'Delete'))return;
+    try{const snap=await db.doc('subs/'+uid).get();const left=(snap.exists?snap.data().entries||[]:[]).filter(x=>x.id!==e.id);await db.doc('subs/'+uid).set({entries:left});toast('Deleted.')}catch(err){toast('Could not delete. Nothing was changed.')}
+  });
+}
+
+// ---------- check online ----------
+let oAbort=null;
+$('#oGo').addEventListener('click',async()=>{
+  const q=$('#oq').value.trim();if(!q){toast('Type an item to search for.');return}
+  if(!sample)return;oAbort?.abort();oAbort=new AbortController();
+  const st=$('#oState').value;$('#oGo').disabled=true;$('#oRes').innerHTML='<p class="note">Searching Malaysian shopping sites… this can take up to a minute.</p>';
+  try{
+    const out=await sample.json(`Find current online prices in Malaysia for this grocery item: "${q}".${st?' The buyer is in '+st+'.':''}
+Search Malaysian online shops and marketplaces such as Shopee, Lazada, Lotus's, Mydin, AEON, Jaya Grocer, Giant, Village Grocer, Econsave and GrabMart.
+Return only JSON: {"results":[{"store": string, "platform": string, "product": string, "price": number, "unit": string or null, "url": string, "note": string or null}], "summary": string}
+Rules: include only prices you actually saw on a page in your search results, with that page's https URL. Price in RM. Do not estimate or invent prices. Put shipping or minimum-order details in note if shown. If you find nothing reliable, return an empty results list and say so in summary. At most 10 results, cheapest first.`,{webSearch:true,signal:oAbort.signal,modelTier:'default'});
+    const rs=(Array.isArray(out?.results)?out.results:[]).filter(r=>typeof r.price==='number'&&r.price>0&&/^https:\/\//.test(r.url||'')).sort((a,b)=>a.price-b.price);
+    let h=`<p class="note">Searched ${esc(new Date().toLocaleString('en-MY'))}. Online prices are not verified and may not include shipping.</p>`;
+    if(out?.summary)h+=`<p>${esc(String(out.summary).slice(0,400))}</p>`;
+    if(!rs.length)h+='<div class="empty">No reliable online prices were found for this item. Try a simpler name, like "telur gred A 30".</div>';
+    else{const mx=rs[rs.length-1].price;h+='<div class="list">'+rs.map((r,i)=>`<div class="row${i===0?' top':''}"><div class="n">${i+1}</div><div><div class="s">${esc(r.store)}<span class="tagu o">${esc(r.platform||'online')}</span></div><div class="d">${esc(r.product)}${r.unit?' · '+esc(r.unit):''}${r.note?' · '+esc(r.note):''} · <span class="src"><a href="${esc(r.url)}">Open page</a></span></div></div><div class="bar"><i style="width:${Math.max(3,r.price/mx*100).toFixed(1)}%"></i></div><div class="p">${rm(r.price)}</div></div>`).join('')+'</div>'}
+    $('#oRes').innerHTML=h;
+  }catch(e){if(e?.name==='AbortError')return;$('#oRes').innerHTML=`<div class="warn">${e?.code==='rate_limited'?'Too many searches just now. Wait a minute and try again.':'The online search did not finish. Please try again.'}</div>`}
+  finally{$('#oGo').disabled=false}
+});
+
+load();
+}
+</script>
+</body>
+</html>

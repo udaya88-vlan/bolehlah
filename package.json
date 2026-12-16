@@ -1,0 +1,13 @@
+{
+  "name": "bolehlah",
+  "version": "1.0.0",
+  "description": "bolehlah: find the cheapest shop for groceries in your Malaysian state, using KPDN PriceCatcher open data",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "hyparquet": "^1.35.1"
+  },
+  "private": true
+}

@@ -1,0 +1,55 @@
+# bolehlah: plain-English guide
+
+**Pain point:** You can't easily see which shop sells an item cheapest near you.
+**Fix:** bolehlah ranks every shop's latest official price for an item from cheapest to dearest, filtered by state and district. You can also add prices from photos and run a live online check.
+
+App link: https://claude.ai/artifact/GSD32NrQJCdVAqNDeVUkjm (needs a Claude login)
+
+A test copy on Cloudflare Pages was taken down on 15 Dec 2026. The page still works on a plain website if you host it again later: on a host outside Claude it shows the price finder only.
+
+## Using it
+
+1. **Find cheapest:** type an item in English or Malay ("eggs", "telur", "cooking oil 5"). Pick your state, and your district if you want. The yellow tag shows the cheapest shop, its address and a Map link. Below it, every shop is ranked.
+   **Shop chain:** pick a chain (Mydin, Lotus's, Econsave, 99 Speedmart, AEON and 21 more) to see only its shops. The "Chains compared" section shows each chain's lowest price in your area. Tap a chain there to filter. Chains are recognised from the shop name. Shops that don't match a known chain are grouped as "Independent / other".
+2. **Add price from photo:** take a photo of a shelf tag, receipt or screenshot, then press *Read prices*. Check the lines (lines outlined in red are uncertain), choose the state, type the shop, and press *Save*. You'll be asked to confirm. The photo itself is never stored.
+3. **Check online:** this runs a live web search on Shopee, Lazada, Lotus's, Mydin, AEON and similar sites. Results come with links, are not verified, and are not saved.
+
+## Where the data comes from
+
+| Source | What it is | How fresh |
+|---|---|---|
+| KPDN PriceCatcher (data.gov.my) | Official open data on roughly 320 grocery items at about 2,100 shops in all states | Published daily. bolehlah keeps each shop's latest price from the last 21 days |
+| User photos | Prices people add | Live, marked "user price", not verified |
+| Online check | A live web search | On demand, never saved |
+
+## Safety rules built in
+
+- Rows with no price, no shop or an unknown item are dropped.
+- A price under 40% or over 3x the national median for that item is marked "check price" and is never shown as the cheapest.
+- Photo readings that aren't clear are left blank, never guessed.
+- Nothing is saved or deleted without a confirm dialog.
+- User prices are shown, but they never replace the official cheapest.
+
+## Who can do what
+
+- **Anyone with the link** (once you share it publicly) can view prices. They need to be signed in to Claude to use photo reading and the online check.
+- **Adding prices** needs Contributor access, which you grant from the Share menu. Public link viewers can only read. This is a platform rule, and it also protects the data from spam.
+
+## Refreshing the official prices
+
+This happens automatically every morning around 9:00 a.m. through the scheduled task "bolehlah daily price refresh" (Claude app sidebar, under Scheduled). It runs only while the Claude app is open and the computer is awake. If the download fails or the data looks too small, nothing is published and the app keeps its last good prices.
+
+To refresh by hand, run these two commands in this folder. The first rebuilds the data files, and the second (or Claude) republishes them:
+
+```powershell
+cd "C:\Users\UdayakumarGanapathy\OneDrive - VLAN Technology Sdn Bhd\Documents\Claude\bolehlah"
+node build.mjs
+```
+
+Then ask Claude: "republish bolehlah data files". If the download fails, the script stops and nothing changes.
+
+## What it does not do (yet)
+
+- **Shopee daily feed:** not included. Scraping breaks Shopee's terms. The online check covers this case on demand instead.
+- **Mall and supermarket websites:** not connected as a daily feed. I haven't yet checked whether any of them offers an open one. For now, their prices come in through photos or the online check.
+- **Office/IT items:** PriceCatcher covers groceries and household items only.

@@ -5,13 +5,13 @@
 
 App link: https://claude.ai/artifact/GSD32NrQJCdVAqNDeVUkjm (needs a Claude login)
 
-Public website (no login, price finder only): https://udaya88-vlan.github.io/bolehlah/ . GitHub refreshes its prices by itself every day at 9:00 a.m. Malaysia time (see .github/workflows/pages.yml), even when your computer is off. To refresh now: GitHub repo, Actions tab, "Publish bolehlah", Run workflow.
+Public website (no login): your Netlify address, once it is set up (see "Running it on Netlify" below). It has the price finder and adding prices from photos. The online check needs the Claude version. Official prices refresh by themselves every day at 9:00 a.m. Malaysia time (GitHub Actions, `.github/workflows/refresh-data.yml`), even when your computer is off. To refresh now: GitHub repo, Actions tab, "Refresh prices", Run workflow.
 
 ## Using it
 
-1. **Find cheapest:** type an item in English or Malay ("eggs", "telur", "cooking oil 5"). Pick your state, and your district if you want. The yellow tag shows the cheapest shop, its address and a Map link. Below it, every shop is ranked.
+1. **Find cheapest:** type an item in English or Malay ("eggs", "telur", "cooking oil 5"). Pick your state, and your district if you want. The top card shows the cheapest shop, its address and a Map link. Below it, every shop is ranked.
    **Shop chain:** pick a chain (Mydin, Lotus's, Econsave, 99 Speedmart, AEON and 21 more) to see only its shops. The "Chains compared" section shows each chain's lowest price in your area. Tap a chain there to filter. Chains are recognised from the shop name. Shops that don't match a known chain are grouped as "Independent / other".
-2. **Add price from photo:** take a photo of a shelf tag, receipt or screenshot, then press *Read prices*. Check the lines (lines outlined in red are uncertain), choose the state, type the shop, and press *Save*. You'll be asked to confirm. The photo itself is never stored.
+2. **Add price from photo:** take a photo of a shelf tag, receipt or screenshot, then press *Read prices*. Check the lines (lines outlined in red are uncertain), choose the state, type the shop, and press *Save*. You'll be asked to confirm. The photo itself is never stored. On the website, the prices you add appear under "Prices you have shared" on that same phone or computer, where you can delete them.
 3. **Check online:** this runs a live web search on Shopee, Lazada, Lotus's, Mydin, AEON and similar sites. Results come with links, are not verified, and are not saved.
 
 ## Where the data comes from
@@ -28,16 +28,20 @@ Public website (no login, price finder only): https://udaya88-vlan.github.io/bol
 - A price under 40% or over 3x the national median for that item is marked "check price" and is never shown as the cheapest.
 - Photo readings that aren't clear are left blank, never guessed.
 - Nothing is saved or deleted without a confirm dialog.
-- User prices are shown, but they never replace the official cheapest.
+- User prices are shown in their own "not verified" section and never replace the official cheapest.
+- Website limits: each visitor can read 10 photos and add 40 prices a day. The whole site stops reading photos after 200 a day. This caps your Claude bill even if someone abuses it.
 
 ## Who can do what
 
-- **Anyone with the link** (once you share it publicly) can view prices. They need to be signed in to Claude to use photo reading and the online check.
-- **Adding prices** needs Contributor access, which you grant from the Share menu. Public link viewers can only read. This is a platform rule, and it also protects the data from spam.
+- **Website (Netlify):** anyone can view prices, read photos and add prices, within the daily limits above. People can delete only the prices they added from their own device.
+- **You (admin):** open your site address with `#admin` on the end (for example `https://your-site.netlify.app/#admin`), go to Help, and enter your admin key. "Remove" buttons then appear next to every user price.
+- **Claude version:** viewers need a Claude login for photo reading and the online check. Adding prices needs Contributor access, which you grant from the Share menu.
 
 ## Refreshing the official prices
 
-This happens automatically every morning around 9:00 a.m. through the scheduled task "bolehlah daily price refresh" (Claude app sidebar, under Scheduled). It runs only while the Claude app is open and the computer is awake. If the download fails or the data looks too small, nothing is published and the app keeps its last good prices.
+**Website:** GitHub does this every morning at 9:00 a.m. Malaysia time. It downloads the new prices, checks them, and saves them to the repo, and Netlify then republishes the site by itself. If the download fails or the data looks too small, nothing is saved and the site keeps its last good prices.
+
+**Claude version:** the scheduled task "bolehlah daily price refresh" (Claude app sidebar, under Scheduled) updates it every morning around 9:00 a.m. It runs only while the Claude app is open and the computer is awake.
 
 To refresh by hand, run these two commands in this folder. The first rebuilds the data files, and the second (or Claude) republishes them:
 
@@ -47,6 +51,18 @@ node build.mjs
 ```
 
 Then ask Claude: "republish bolehlah data files". If the download fails, the script stops and nothing changes.
+
+## Running it on Netlify
+
+| Setting (Netlify: Site configuration, Environment variables) | What it does |
+|---|---|
+| `ANTHROPIC_API_KEY` | Your Claude API key, for reading photos. Only Netlify's server sees it. Without it, people can still type prices in by hand. |
+| `ADMIN_KEY` | A long password you make up (at least 8 characters). Lets you remove any user price. |
+| `PHOTO_LIMIT_PER_VISITOR`, `PHOTO_LIMIT_PER_DAY` | Optional. Change the photo limits (default 10 and 200). |
+
+Photo reading uses Claude Opus 5.5. If Claude declines to read a photo, the request is automatically retried on a fallback model. Set a monthly spending limit in the Claude Console (console.anthropic.com, Billing / Limits), so the bill can never go above what you choose.
+
+User prices are stored in Netlify Blobs (Netlify's built-in storage). Daily limits count visitors by a scrambled form of their IP address, never the address itself.
 
 ## What it does not do (yet)
 

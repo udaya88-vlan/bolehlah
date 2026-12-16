@@ -4,132 +4,130 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>bolehlah</title>
-<meta name="claude:search" content="bolehlah is a Malaysian grocery price finder that ranks shops from cheapest to dearest for an item, filtered by state and district, using official daily PriceCatcher prices. People can add prices by photographing a shelf tag or receipt, and run an online price check. It looks like a bold red and yellow price-tag board, similar to a price comparison or deal finder app.">
+<meta name="claude:search" content="bolehlah is a Malaysian grocery price finder that ranks shops from cheapest to dearest for an item, filtered by state and district, using official daily PriceCatcher prices. People can add prices by photographing a shelf tag or receipt, and run an online price check. It has a calm light layout with one muted red accent, similar to a price comparison or deal finder app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#141010);--ink:light-dark(#151111,#f6efe9);--mute:light-dark(#62585a,#b8aaa6);
---red:#d4211b;--redk:light-dark(#b01712,#ff5a4f);--tag:#ffd200;--tagk:#1a1400;
---line:light-dark(#e6dedb,#33292a);--soft:light-dark(#f6f1ef,#1f1919);--card:light-dark(#ffffff,#1b1515)}
+--bg:light-dark(#f4f4f2,#141516);--card:light-dark(#ffffff,#1d1f21);--ink:light-dark(#1f2124,#ecebe8);--mute:light-dark(#6b6f75,#a3a6ab);
+--red:light-dark(#b5382f,#e06a5f);--redk:light-dark(#9c2f27,#f08a80);--tint:light-dark(#fbefed,#2a1f1e);
+--line:light-dark(#e3e2df,#2e3134);--soft:light-dark(#efeeeb,#25282b);--bar:light-dark(#d6d4d0,#43474c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.big{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0;font-weight:700}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
-header{background:var(--red);color:#fff}
-header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;padding-top:22px;padding-bottom:18px}
-.logo{font-family:Archivo;font-weight:900;font-size:clamp(34px,6vw,52px);letter-spacing:-.02em}
-.logo b{background:var(--tag);color:var(--tagk);padding:0 .14em;border-radius:6px;margin-left:2px}
-header p{margin:4px 0 0;font-size:17px;opacity:.95}
-.fresh{font-size:14px;background:rgba(0,0,0,.18);padding:6px 12px;border-radius:99px}
-nav{background:var(--red);border-top:1px solid rgba(255,255,255,.2)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-top:16px;padding-bottom:4px}
+.logo{font-family:Archivo;font-weight:800;font-size:30px;letter-spacing:-.02em}
+.logo b{color:var(--red);font-weight:800}
+header p{margin:0;font-size:15px;color:var(--mute)}
+.fresh{font-size:13px;color:var(--mute);background:var(--soft);padding:5px 12px;border-radius:99px}
+nav{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
 nav .wrap{display:flex;gap:4px;overflow-x:auto}
-nav button{background:none;border:0;color:#fff;padding:12px 16px;min-height:46px;font-weight:600;border-bottom:4px solid transparent;white-space:nowrap;flex:none}
-nav button[aria-selected=true]{border-bottom-color:var(--tag)}
+nav button{background:none;border:0;color:var(--mute);padding:12px 14px;min-height:46px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap;flex:none}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
 .panel{display:none;padding:22px 0 48px}.panel.on{display:block}
-.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px}
-@media(max-width:760px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filters .q,.filters .ch{grid-column:1/-1}}
-.chains{margin-top:12px;border-top:2px solid var(--ink)}
-.crow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(80px,1fr) 92px;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;min-height:48px}
-.crow:hover{background:var(--soft)}.crow[aria-pressed=true] .cn{color:var(--redk)}
-.crow .cn{font-weight:700}.crow .cd{display:block;font-size:13px;color:var(--mute);font-weight:400}
-.crow .bar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}.crow .bar i{display:block;height:100%;background:var(--red);border-radius:6px}.crow.top .bar i{background:var(--tag)}
-.crow .p{font-family:Archivo;font-weight:800;font-size:19px;text-align:right;white-space:nowrap}
-@media(max-width:600px){.crow{grid-template-columns:minmax(0,1fr) 84px}.crow .bar{grid-column:1/-1;grid-row:2}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filters .q{grid-column:1/-1}}
 label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
-input,select{width:100%;min-height:46px;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
-input:focus,select:focus{border-color:var(--red);outline:none}
+input,select{width:100%;min-height:44px;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+input:focus,select:focus{border-color:var(--red);outline:none;box-shadow:0 0 0 3px var(--tint)}
 .q{position:relative}
-.sug{position:absolute;z-index:5;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:2px solid var(--line);border-radius:10px;max-height:340px;overflow:auto;display:none;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.sug{position:absolute;z-index:7;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:340px;overflow:auto;display:none;box-shadow:0 10px 28px rgba(0,0,0,.12)}
 .sug.on{display:block}
 .sug button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;padding:11px 12px;border-bottom:1px solid var(--line)}
 .sug button:hover,.sug button.hi{background:var(--soft)}
 .sug small{color:var(--mute);white-space:nowrap}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
-.chip{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:600}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.quick{margin-top:12px;font-size:14px;color:var(--mute)}
-.quick button{background:none;border:0;color:var(--redk);font-weight:600;padding:6px 4px;text-decoration:underline}
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;margin-top:22px;align-items:start}
+.quick{margin-top:12px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.quick button{background:var(--card);border:1px solid var(--line);border-radius:99px;color:var(--ink);font-size:13px;font-weight:600;padding:5px 12px;min-height:32px}
+.quick button:hover{border-color:var(--red)}.quick span{flex:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:20px;align-items:stretch}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
-.best{background:var(--tag);color:var(--tagk);border-radius:18px;padding:22px 22px 20px;position:relative}
-.best .k{font-weight:700;font-size:14px}
-.best .item{font-family:Archivo;font-weight:800;font-size:clamp(20px,2.6vw,26px);margin:6px 0 2px}
-.best .price{font-family:Archivo;font-weight:900;font-size:clamp(56px,9vw,96px);letter-spacing:-.03em;line-height:1}
-.best .price small{font-size:.32em;font-weight:800;letter-spacing:0;margin-right:6px}
-.best .shop{font-family:Archivo;font-weight:800;font-size:21px;margin-top:10px}
-.best .addr{font-size:15px;margin-top:2px}
-.best a{color:var(--tagk);font-weight:700}
-.save{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.save span{background:var(--tagk);color:var(--tag);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:700}
+.best{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.best .k{font-size:13px;font-weight:600;color:var(--mute)}
+.best .item{font-weight:600;font-size:18px;margin:4px 0 6px}
+.best .price{font-family:Archivo;font-weight:800;font-size:clamp(44px,7vw,64px);letter-spacing:-.02em;line-height:1;color:var(--red)}
+.best .price small{font-size:.38em;font-weight:700;margin-right:4px}
+.best .shop{font-weight:700;font-size:18px;margin-top:12px}
+.best .addr{font-size:14px;color:var(--mute);margin-top:2px}
+.best a{color:var(--redk);font-weight:600}
+.save{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.save span{background:var(--tint);color:var(--redk);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}
+.side{display:grid;gap:12px;align-content:start}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.stat{background:var(--soft);border-radius:14px;padding:14px}
-.stat b{display:block;font-family:Archivo;font-size:28px;font-weight:800;line-height:1.1}
-.stat span{font-size:13px;color:var(--mute)}
-.note{font-size:14px;color:var(--mute);margin:10px 0 0}
-.warn{background:light-dark(#fff3f2,#2b1514);border:2px solid var(--red);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:12px}
-h2{font-size:clamp(24px,3vw,32px);margin:34px 0 6px}
-.list{border-top:2px solid var(--ink);margin-top:12px}
-.row{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(90px,30%) 92px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.row .n{font-family:Archivo;font-weight:800;color:var(--mute);font-size:18px}
-.row .s{font-weight:700}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-family:Archivo;font-size:22px;font-weight:700;line-height:1.15}
+.stat span{font-size:12px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.warn{background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;margin-top:8px}
+h2{font-size:22px;margin:32px 0 4px}
+.list,.chains{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 16px}
+.row{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(80px,26%) 96px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child,.crow:last-child{border-bottom:0}
+.row .n{font-weight:600;color:var(--mute);font-size:15px}
+.row .s{font-weight:600}
 .row .d{font-size:13px;color:var(--mute)}
-.row .bar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
-.row .bar i{display:block;height:100%;background:var(--red);border-radius:6px}
-.row.top .bar i{background:var(--tag)}
-.row .p{font-family:Archivo;font-weight:800;font-size:20px;text-align:right;white-space:nowrap}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bar);border-radius:4px}
+.top .bar i{background:var(--red)}
+.row .p,.crow .p{font-family:Archivo;font-weight:700;font-size:18px;text-align:right;white-space:nowrap}
+.top .p{color:var(--red)}
 .row .p small{display:block;font-family:Inter;font-weight:500;font-size:12px;color:var(--mute)}
-@media(max-width:600px){.row{grid-template-columns:30px minmax(0,1fr) 84px}.row .bar{grid-column:2/-1;grid-row:2}}
-.tagu{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px}
-.tagu.u{background:var(--ink);color:var(--bg)}.tagu.f{background:var(--red);color:#fff}.tagu.o{background:var(--tag);color:var(--tagk)}
-.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:11px 18px;min-height:46px;font-weight:700}
-.btn.alt{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+@media(max-width:600px){.row{grid-template-columns:26px minmax(0,1fr) 84px}.row .bar{grid-column:2/-1;grid-row:2}}
+.crow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(80px,1fr) 96px;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;min-height:48px}
+.crow:hover .cn{color:var(--redk)}.crow[aria-pressed=true] .cn{color:var(--redk)}
+.crow .cn{font-weight:600}.crow .cd{display:block;font-size:13px;color:var(--mute);font-weight:400}
+@media(max-width:600px){.crow{grid-template-columns:minmax(0,1fr) 84px}.crow .bar{grid-column:1/-1;grid-row:2}}
+.tagu{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px;background:var(--soft);color:var(--mute)}
+.tagu.f{background:var(--tint);color:var(--redk)}
+.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:600}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:34px;padding:4px 12px;font-size:13px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.more{margin-top:14px}
-.empty{padding:30px 0;color:var(--mute);font-size:17px}
+.more{margin-top:12px}
+.empty{padding:30px 0;color:var(--mute);font-size:16px}
 .progress{margin-top:26px;max-width:520px}
-.progress .t{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;margin-top:8px}
+.progress .t{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:8px}
 .progress .t i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
-.drop{border:3px dashed var(--line);border-radius:16px;padding:28px 18px;text-align:center;background:var(--soft)}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;background:var(--card)}
 .drop.over{border-color:var(--red)}
 .drop img{max-width:100%;max-height:320px;border-radius:10px;margin-top:12px}
 table{width:100%;border-collapse:collapse;margin-top:12px}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--mute);font-weight:600}
-td input,td select{min-height:42px;padding:8px}
+td input,td select{min-height:40px;padding:8px}
 .low{border-color:var(--red)!important}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(max-width:700px){.grid3{grid-template-columns:minmax(0,1fr)}}
-.steps{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none;counter-reset:s}
-.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
-.steps li::before{content:counter(s);background:var(--tag);color:var(--tagk);font-family:Archivo;font-weight:800;border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:18px;z-index:20}
+.steps{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start}
+.steps li::before{content:counter(s);background:var(--tint);color:var(--redk);font-weight:700;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;padding:18px;z-index:20}
 .modal.on{display:grid}
-.modal .box{background:var(--card);border-radius:16px;padding:22px;max-width:480px;width:100%}
+.modal .box{background:var(--card);border-radius:14px;padding:22px;max-width:480px;width:100%}
 .modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;display:none;z-index:30;max-width:90vw}
 .toast.on{display:block}
-footer{background:var(--ink);color:var(--bg);padding:22px 0;font-size:14px}
-footer a{color:var(--tag)}
-.src a{color:var(--redk);font-weight:600}
+footer{border-top:1px solid var(--line);color:var(--mute);padding:20px 0;font-size:13px}
+footer a,.src a{color:var(--redk);font-weight:600}
 pre,.scroll{overflow-x:auto}
 nav .m{display:none}
 @media(max-width:600px){
-header .wrap{padding-top:14px;padding-bottom:12px;gap:8px}header p{font-size:15px;margin:0}.fresh{font-size:13px;padding:4px 10px}
-nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0 6px}
+header .wrap{padding-top:12px}.logo{font-size:26px}
+nav .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:0;padding:0 6px}
 nav button{padding:10px 2px;font-size:14px;text-align:center}nav .w{display:none}nav .m{display:inline}
 .panel{padding-top:16px}
-.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-18px;padding:0 18px 4px;scrollbar-width:none}.chip{flex:none}
-.quick{display:flex;align-items:center;gap:2px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;margin-inline:-18px;padding:0 18px;scrollbar-width:none}.quick button{flex:none}
-.best{padding:18px 16px}.best .shop{font-size:19px}
-.stat{padding:10px}.stat b{font-size:19px}.stat span{font-size:12px}
-.row .p{font-size:17px}
+.quick{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;margin-inline:-18px;padding:0 18px 4px;scrollbar-width:none}.quick button{flex:none}
+.best{padding:16px}
+.stat{padding:10px}.stat b{font-size:17px}
+.row .p{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-size:13px;color:var(--mute)}.stack td:empty{display:none}}
@@ -155,9 +153,9 @@ nav button{padding:10px 2px;font-size:14px;text-align:center}nav .w{display:none
     <div><label for="state">State</label><select id="state"><option value="">All of Malaysia</option></select></div>
     <div><label for="dist">District</label><select id="dist"><option value="">All districts</option></select></div>
     <div class="ch"><label for="chain">Shop chain</label><select id="chain"><option value="">All shops</option></select></div>
+    <div><label for="type">Shop type</label><select id="type"><option value="">All types</option></select></div>
   </div>
-  <div class="chips" id="types"></div>
-  <div class="quick" id="quick">Popular: </div>
+  <div class="quick" id="quick"><span>Popular:</span></div>
   <div id="load" class="progress"><div id="loadt">Downloading official prices…</div><div class="t"><i id="loadbar"></i></div></div>
   <div id="result"></div>
 </section>
@@ -193,7 +191,7 @@ nav button{padding:10px 2px;font-size:14px;text-align:center}nav .w{display:none
     </div>
   </div>
   <h2>Prices you have shared</h2>
-  <div id="mine"><p class="note">Sign in to Claude to see and manage the prices you've shared.</p></div>
+  <div id="mine"><p class="note">Prices you share from this device appear here, so you can delete them.</p></div>
 </section>
 
 <section class="panel" id="p-online">
@@ -225,7 +223,7 @@ nav button{padding:10px 2px;font-size:14px;text-align:center}nav .w{display:none
         <li>Open "Add price from photo" and take a photo of the price tag or receipt.</li>
         <li>Press "Read prices". Claude fills in the lines. Any line it isn't sure about is outlined in red.</li>
         <li>Check each price, choose the state, and type the shop name.</li>
-        <li>Press Save and confirm. Your price appears for everyone, marked "user price". Anyone with the link can view prices. To add them you need Contributor access, which the page owner gives.</li>
+        <li>Press Save and confirm. Your price appears for everyone, marked "user price". On the Claude version, adding prices needs Contributor access from the page owner.</li>
       </ol>
     </div>
     <div>
@@ -261,7 +259,7 @@ let cur=null,stateSel='',distSel='',typeSel='',chainSel='',shown=40,community=[]
 const IND='Independent / other';
 const CHAINS=[["Lotus's (incl. ex-Tesco)",/\bLOTUS|\bTESCO\b/],["99 Speedmart",/99 ?SPEED ?MART/],["Econsave",/ECONSAVE/],["Mydin",/\bMYDIN\b/],["AEON",/\bAEON\b/],["Giant",/\bGIANT\b/],["TF Value-Mart",/\bTF\b/],["Servay",/SERVAY/],["Segi Fresh",/\bSEGI\b/],["Bataras",/BATARAS/],["Everwin",/EVERWIN/],["NSK",/\bNSK\b/],["Village Grocer",/VILLAGE GROCER/],["Jaya Grocer",/JAYA GROCER/],["Billion",/\bBILLION\b/],["Hero",/\bHERO\b/],["Pantai Timur",/PANTAI TIMUR/],["Family Store",/FAMILY STORE/],["The Store",/\bTHE STORE\b/],["Emart",/\bEMART\b/],["Maslee",/MASLEE/],["CCK Fresh Mart",/\bCCK\b/],["Tunas Manja (TMG)",/TUNAS MANJA|\bTMG\b/],["Pacific",/PACIFIC/],["Doremart",/DOREMART/],["Salamku",/SALAMKU/]];
 const chainOf=n=>{const u=String(n||'').toUpperCase().replace(/[`’]/g,"'");for(const [c,r] of CHAINS)if(r.test(u))return c;return IND};
-let db=null,user=null,uid=null,sample=null,myDoc=null,imgBlob=null,lines=[];
+let imgBlob=null,lines=[];
 
 // ---------- tabs ----------
 for(const b of document.querySelectorAll('nav button'))b.addEventListener('click',()=>{
@@ -308,10 +306,10 @@ function setup(){
   const cc={};for(const s of shops.values())cc[s[6]]=(cc[s[6]]||0)+1;
   $('#chain').insertAdjacentHTML('beforeend',CHAINS.map(c=>c[0]).filter(c=>cc[c]).sort().concat(IND).map(c=>`<option value="${esc(c)}">${esc(c)} (${cc[c]||0})</option>`).join(''));
   const types=[...new Set([...shops.values()].map(s=>s[3]).filter(Boolean))].sort();
-  $('#types').innerHTML=['All shop types',...types].map((t,i)=>`<button class="chip" aria-pressed="${i===0}" data-t="${i?esc(t):''}">${esc(t)}</button>`).join('');
-  for(const c of document.querySelectorAll('#types .chip'))c.addEventListener('click',()=>{typeSel=c.dataset.t;for(const x of document.querySelectorAll('#types .chip'))x.setAttribute('aria-pressed',x===c);shown=40;render()});
+  $('#type').insertAdjacentHTML('beforeend',types.map(t=>`<option>${esc(t)}</option>`).join(''));
+  $('#type').addEventListener('change',e=>{typeSel=e.target.value;shown=40;render()});
   const qs=QUICK.map(q=>[q[0],items.find(i=>i[1]===q[1]&&i[2]===q[2])]).filter(q=>q[1]);
-  $('#quick').insertAdjacentHTML('beforeend',qs.map(q=>`<button data-c="${esc(q[1][0])}">${esc(q[0])}</button>`).join(' · '));
+  $('#quick').insertAdjacentHTML('beforeend',qs.map(q=>`<button data-c="${esc(q[1][0])}">${esc(q[0])}</button>`).join(''));
   for(const b of document.querySelectorAll('#quick button'))b.addEventListener('click',()=>pick(b.dataset.c));
   let saved={};try{saved=JSON.parse(localStorage.getItem('bolehlah')||'{}')}catch(e){}
   if(saved.c&&[...$('#chain').options].some(o=>o.value===saved.c)){chainSel=saved.c;$('#chain').value=chainSel}
@@ -366,7 +364,7 @@ function render(){
     if(stateSel&&s[4]!==stateSel)continue;if(distSel&&s[5]!==distSel)continue;if(typeSel&&s[3]!==typeSel)continue;
     base.push({p:P.p[k],d:P.d[k],f:P.f[k],name:s[1],addr:s[2],type:s[3],state:s[4],dist:s[5],chain:s[6],src:'o'})}
   const rows=chainSel?base.filter(r=>r.chain===chainSel):base;
-  const comm=community.filter(c=>c.code===cur[0]&&(!stateSel||c.state===stateSel)&&(!chainSel||chainOf(c.shop)===chainSel)).map(c=>({p:c.price,name:c.shop,addr:'',type:'',state:c.state,dist:c.district,src:'u',date:c.date}));
+  const comm=community.filter(c=>String(c.code)===String(cur[0])&&(!stateSel||c.state===stateSel)&&(!chainSel||chainOf(c.shop)===chainSel)).map(c=>({p:c.price,name:c.shop,addr:'',type:'',state:c.state,dist:c.district,src:'u',date:c.date,id:c.id}));
   const good=rows.filter(r=>!r.f).sort((a,b)=>a.p-b.p||a.d-b.d),bad=rows.filter(r=>r.f);
   const area=distSel?distSel+', '+stateSel:(stateSel||'Malaysia');
   const where=(chainSel?(chainSel===IND?'independent shops':chainSel)+' in ':'')+area;
@@ -383,9 +381,9 @@ function render(){
       <div class="shop">${esc(title(b.name))}</div>
       <div class="addr">${esc(b.addr)}<br>${esc(b.type)} · ${esc(b.dist)} · ${b.d===0?'price seen on '+esc(meta.latestDate):'price seen '+b.d+' day'+(b.d>1?'s':'')+' before '+esc(meta.latestDate)} · <a href="${esc(maps)}">Map</a></div>
       <div class="save">${max>b.p?`<span>Save ${rm(max-b.p)} vs the dearest shop</span>`:''}${med>b.p?`<span>${rm(med-b.p)} below the typical price</span>`:''}${ties>1?`<span>${ties} shops share this price</span>`:''}</div>
-    </div><div>
+    </div><div class="side">
       <div class="stats"><div class="stat"><b>${good.length}</b><span>shops with a price</span></div><div class="stat"><b>${rm(med)}</b><span>typical (median)</span></div><div class="stat"><b>${rm(max)}</b><span>dearest</span></div></div>
-      ${comm.length?`<div class="warn"><b>${comm.length} user price${comm.length>1?'s':''}</b> in this area too, lowest ${rm(Math.min(...comm.map(c=>c.p)))} at ${esc(comm.sort((a,b)=>a.p-b.p)[0].name)}. User prices aren't verified, so they're listed below but not used as the cheapest.</div>`:''}
+      ${comm.length?`<div class="warn"><b>${comm.length} user price${comm.length>1?'s':''}</b> in this area too, lowest ${rm(Math.min(...comm.map(c=>c.p)))} at ${esc(comm.sort((a,b)=>a.p-b.p)[0].name)}. User prices aren't verified, so they're shown separately below and not used as the cheapest.</div>`:''}
       ${bad.length?`<p class="note">${bad.length} price${bad.length>1?'s':''} look wrong (far from the usual price) and are marked "check price" at the bottom.</p>`:''}
       <p class="note">Official prices from KPDN PriceCatcher. Shelf prices can change, so check in store.</p>
     </div></div>`;
@@ -395,52 +393,99 @@ function render(){
   const cl=[...by.values()].sort((a,b)=>a.min-b.min||b.n-a.n);
   if(cl.length>1){const lo=cl[0].min,hi=cl[cl.length-1].min;
     html+=`<h2>Chains compared in ${esc(area)}</h2><p class="note">Lowest price at each chain. Tap a chain to see only its shops.${chainSel?' <button class="btn alt" id="allch" style="min-height:36px;padding:4px 12px;margin-left:6px">Show all shops</button>':''}</p><div class="chains">`+cl.map((c,i)=>`<button class="crow${i===0?' top':''}" data-c="${esc(c.c)}" aria-pressed="${c.c===chainSel}"><span class="cn">${esc(c.c)}<span class="cd">${c.n} shop${c.n>1?'s':''} · cheapest at ${esc(title(c.shop))}</span></span><span class="bar"><i style="width:${(hi>lo?12+88*(c.min-lo)/(hi-lo):50).toFixed(1)}%"></i></span><span class="p">${rm(c.min)}</span></button>`).join('')+'</div>';}
-  const all=[...good,...comm.sort((a,b)=>a.p-b.p)];
-  const ps2=[...all,...bad].map(r=>r.p),lo=Math.min(...ps2),hi2=Math.max(...ps2),max=[lo,hi2];
-  html+=`<h2>${chainSel?esc(chainSel===IND?'Independent shops':chainSel)+' shops':'Every shop'}, cheapest first</h2><div class="list">`+all.slice(0,shown).map((r,i)=>rowHtml(r,i,max,good[0])).join('')+bad.map(r=>rowHtml(r,-1,max)).join('')+`</div>`;
+  const all=good;comm.sort((a,b)=>a.p-b.p);
+  const ps2=[...all,...bad,...comm].map(r=>r.p),lo=Math.min(...ps2),hi2=Math.max(...ps2),max=[lo,hi2];
+  if(comm.length)html+=`<h2>User prices (not verified)</h2><p class="note">Added by people from photos or by hand. Check in store before you rely on them.</p><div class="list">`+comm.slice(0,20).map(r=>rowHtml(r,-2,max)).join('')+`</div>`;
+  if(all.length||bad.length)html+=`<h2>${chainSel?esc(chainSel===IND?'Independent shops':chainSel)+' shops':'Every shop'}, cheapest first</h2><div class="list">`+all.slice(0,shown).map((r,i)=>rowHtml(r,i,max,good[0])).join('')+bad.map(r=>rowHtml(r,-1,max)).join('')+`</div>`;
   if(all.length>shown)html+=`<button class="btn alt more" id="more">Show ${Math.min(40,all.length-shown)} more of ${all.length-shown}</button>`;
   $('#result').innerHTML=html;
   $('#more')?.addEventListener('click',()=>{shown+=40;render()});
   for(const b of document.querySelectorAll('.crow'))b.addEventListener('click',()=>setChain(b.dataset.c===chainSel?'':b.dataset.c));
   $('#allch')?.addEventListener('click',()=>setChain(''));
+  for(const b of document.querySelectorAll('.adel'))b.addEventListener('click',async()=>{if(!await ask('Remove this user price?','It will disappear for everyone. This cannot be undone.','Remove'))return;try{await api('/api/prices',{method:'DELETE',body:JSON.stringify({id:b.dataset.id})});await webRefresh();toast('Removed.')}catch(e){toast(e?.msg||'Could not remove.')}});
 }
 function rowHtml(r,i,max,best){
-  const tag=r.src==='u'?'<span class="tagu u">user price</span>':r.f?'<span class="tagu f">check price</span>':'';
+  const tag=r.src==='u'?'<span class="tagu u">user price</span>'+(ADMIN&&B.mode==='web'&&r.id?` <button class="btn alt sm adel" data-id="${esc(r.id)}">Remove</button>`:''):r.f?'<span class="tagu f">check price</span>':'';
   const when=r.src==='u'?'seen '+esc(r.date):(r.d===0?'latest':r.d+'d ago');
-  return `<div class="row${i===0&&r.src==='o'?' top':''}"><div class="n">${i<0?'!':i+1}</div>
+  return `<div class="row${i===0&&r.src==='o'?' top':''}"><div class="n">${i===-2?'':i<0?'!':i+1}</div>
    <div><div class="s">${esc(title(r.name))}${tag}</div><div class="d">${esc(r.dist)}${stateSel?'':', '+esc(r.state)}${r.type?' · '+esc(r.type):''}</div></div>
    <div class="bar"><i style="width:${(max[1]>max[0]?12+88*(r.p-max[0])/(max[1]-max[0]):50).toFixed(1)}%"></i></div>
    <div class="p">${rm(r.p)}<small>${when}</small></div></div>`;
 }
 
-// ---------- public website mode (outside Claude): price finder only ----------
+// ---------- backend: Claude (artifact) or website server (Netlify) ----------
 const IN_CLAUDE=!!(window.claude&&typeof window.claude.use==='function');
-if(!IN_CLAUDE){
-  for(const p of ['add','online']){const b=document.querySelector(`nav button[data-p="${p}"]`);if(b)b.style.display='none';const s=$('#p-'+p);if(s)s.style.setProperty('display','none','important')}
-  const nw=document.querySelector('nav .wrap');if(nw)nw.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
-  $('#p-help h2').insertAdjacentHTML('afterend','<p class="warn">This public site has the price finder only. Adding prices from photos and the live online check aren\'t available here yet.</p>');
-  document.documentElement.classList.add('pub');
+const PHOTO_PROMPT=`You read Malaysian grocery price tags, shelf labels, receipts, promo flyers and shopping-app screenshots. List every product price you can see.
+Return only JSON: {"shop": string or null, "date": "YYYY-MM-DD" or null, "items": [{"name": string, "unit": string or null, "price": number or null, "confidence": "high" | "medium" | "low"}]}
+Rules: prices are in RM, give the price per item as shown (after any promotion shown on the tag). Use null for anything not clearly readable. Never guess a number. Leave out totals, tax, rounding, payment and discount-only lines. "unit" is the pack size, e.g. "1kg", "30 biji", "5 kg".`;
+const B={mode:'none',canRead:false,canSave:false,read:null,save:null,del:null,mine:()=>[]};
+let ADMIN='';try{ADMIN=sessionStorage.getItem('bolehlah-admin')||''}catch(e){}
+const MINE_KEY='bolehlah-mine';
+const loadMine=()=>{try{return JSON.parse(localStorage.getItem(MINE_KEY)||'[]')}catch(e){return[]}};
+const keepMine=a=>{try{localStorage.setItem(MINE_KEY,JSON.stringify(a.slice(-300)))}catch(e){}};
+async function api(path,opt={}){
+  const r=await fetch(path,{...opt,headers:{'content-type':'application/json',...(ADMIN?{'x-admin-key':ADMIN}:{}),...(opt.headers||{})}});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw Object.assign(new Error(j?.error||('HTTP '+r.status)),{status:r.status,msg:j?.error});
+  return j;
 }
+async function webRefresh(){const j=await api('/api/prices');community=(j.entries||[]).filter(e=>e&&e.code&&e.price>0&&e.price<10000);render();drawMine();return j}
+function toB64(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)})}
 
-// ---------- capabilities: user, db, sample ----------
-if(IN_CLAUDE)(async()=>{
-  try{user=await claude.use('user');if(user)uid=await user.id()}catch(e){}
-  try{db=await claude.use('db')}catch(e){db=null}
-  if(db){
-    db.collection('subs').onSnapshot(snap=>{
-      community=[];for(const d of snap.docs){const v=d.data();for(const e of (v.entries||[]))if(e&&e.code&&e.price>0&&e.price<10000)community.push({...e,owner:d.id});
-        if(d.id===uid)myDoc={exists:true,entries:(v.entries||[])}}
-      if(uid&&!snap.docs.some(d=>d.id===uid))myDoc={exists:false,entries:[]};
+if(IN_CLAUDE){
+  B.mode='claude';
+  (async()=>{
+    let user=null,uid=null,db=null;
+    try{user=await claude.use('user');if(user)uid=await user.id()}catch(e){}
+    try{db=await claude.use('db')}catch(e){db=null}
+    let mine=[];
+    if(db&&uid){
+      B.canSave=true;
+      B.save=async add=>{const snap=await db.doc('subs/'+uid).get();const old=snap.exists?(snap.data().entries||[]):[];await db.doc('subs/'+uid).set({entries:[...old,...add].slice(-200)})};
+      B.del=async e=>{const snap=await db.doc('subs/'+uid).get();const left=(snap.exists?snap.data().entries||[]:[]).filter(x=>x.id!==e.id);await db.doc('subs/'+uid).set({entries:left})};
+      B.mine=()=>mine;
+    }
+    if(db)db.collection('subs').onSnapshot(snap=>{
+      community=[];for(const d of snap.docs){const v=d.data();for(const e of (v.entries||[]))if(e&&e.code&&e.price>0&&e.price<10000)community.push({...e,owner:d.id});if(d.id===uid)mine=v.entries||[]}
       render();drawMine();
-    },err=>{});
+    },()=>{});
+    checkAdd();
+  })();
+  (async()=>{
+    try{sample=await claude.use('sample')}catch(e){sample=null}
+    try{B.canRead=!!sample&&!!(await sample.limits()).images}catch(e){B.canRead=false}
+    B.read=blob=>sample.json(PHOTO_PROMPT,{images:[blob],modelTier:'default'});
+    checkAdd();checkOnline();
+  })();
+}else{
+  // website: online check is Claude-only
+  for(const p of ['online']){const b=document.querySelector(`nav button[data-p="${p}"]`);if(b)b.remove();const s=$('#p-'+p);if(s)s.style.setProperty('display','none','important')}
+  (async()=>{
+    try{
+      const j=await webRefresh();
+      B.mode='web';B.canSave=true;B.canRead=!!j.photo;
+      B.read=async blob=>api('/api/read-photo',{method:'POST',body:JSON.stringify({image:await toB64(blob),mediaType:'image/jpeg'})});
+      B.save=async add=>{const r=await api('/api/prices',{method:'POST',body:JSON.stringify({shop:add[0].shop,state:add[0].state,district:add[0].district,date:add[0].date,items:add.map(a=>({code:a.code,name:a.name,price:a.price}))})});
+        const m=loadMine();(r.saved||[]).forEach((s,i)=>m.push({...add[i],id:s.id,key:s.key}));keepMine(m);await webRefresh()};
+      B.del=async e=>{await api('/api/prices',{method:'DELETE',body:JSON.stringify({id:e.id,key:e.key||''})});keepMine(loadMine().filter(x=>x.id!==e.id));await webRefresh()};
+      B.mine=()=>{const live=new Set(community.map(c=>c.id));return loadMine().filter(m=>live.has(m.id))};
+    }catch(e){
+      B.mode='none';
+      const b=document.querySelector('nav button[data-p="add"]');if(b)b.remove();
+      $('#p-help h2').insertAdjacentHTML('afterend','<p class="warn">This copy has the price finder only. Adding prices from photos needs the bolehlah server.</p>');
+    }
+    checkAdd();
+  })();
+  if(location.hash==='#admin'){
+    $('#p-help h2').insertAdjacentHTML('afterend','<div class="card" style="margin-top:12px"><label for="adm">Admin key (to remove wrong user prices)</label><div style="display:flex;gap:8px"><input id="adm" type="password" autocomplete="off"><button class="btn" id="admGo">Use</button></div><p class="note">Kept only in this browser tab. Delete buttons then appear next to user prices.</p></div>');
+    $('#admGo').addEventListener('click',()=>{ADMIN=$('#adm').value.trim();try{sessionStorage.setItem('bolehlah-admin',ADMIN)}catch(e){}toast(ADMIN?'Admin mode on for this tab.':'Admin mode off.');render()});
   }
-  checkAdd();
-})();
-if(IN_CLAUDE)(async()=>{try{sample=await claude.use('sample')}catch(e){sample=null}checkAdd();checkOnline()})();
+}
+let sample=null;
 function checkAdd(){
-  const off=$('#addOff');const msg=[];
-  if(!sample)msg.push('Reading photos needs you to be signed in to Claude. You can still type prices in by hand.');
-  if(!db||!uid)msg.push('Saving prices needs you to be signed in to Claude.');
+  const off=$('#addOff');if(!off)return;const msg=[];
+  if(B.mode==='claude'){if(!B.canRead)msg.push('Reading photos needs you to be signed in to Claude. You can still type prices in by hand.');if(!B.canSave)msg.push('Saving prices needs you to be signed in to Claude.')}
+  else if(B.mode==='web'&&!B.canRead)msg.push('Photo reading isn\'t switched on yet. You can still type prices in by hand.');
   off.hidden=!msg.length;off.textContent=msg.join(' ');
   updateRead();validate();
 }
@@ -462,7 +507,7 @@ function setImage(f){
 $('#file').addEventListener('change',e=>setImage(e.target.files[0]));
 const drop=$('#drop');drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
 drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');setImage(e.dataTransfer.files[0])});
-async function updateRead(){let ok=false;try{ok=!!sample&&!!imgBlob&&!!(await sample.limits()).images}catch(e){}$('#read').disabled=!ok}
+function updateRead(){$('#read').disabled=!(B.canRead&&imgBlob)}
 
 function matches(name){
   const t=norm(name).split(' ').filter(w=>w.length>1).map(w=>ALIAS[w]||w).join(' ').split(' ');
@@ -472,9 +517,7 @@ function matches(name){
 $('#read').addEventListener('click',async()=>{
   $('#read').disabled=true;$('#readmsg').textContent='Reading the photo…';
   try{
-    const out=await sample.json(`You read Malaysian grocery price tags, shelf labels, receipts, promo flyers and shopping-app screenshots. List every product price you can see.
-Return only JSON: {"shop": string or null, "date": "YYYY-MM-DD" or null, "items": [{"name": string, "unit": string or null, "price": number or null, "confidence": "high" | "medium" | "low"}]}
-Rules: prices are in RM, give the price per item as shown (after any promotion shown on the tag). Use null for anything not clearly readable. Never guess a number. Leave out totals, tax, rounding, payment and discount-only lines. "unit" is the pack size, e.g. "1kg", "30 biji", "5 kg".`,{images:[imgBlob],modelTier:'default'});
+    const out=await B.read(imgBlob);
     const its=Array.isArray(out?.items)?out.items:[];
     if(!its.length){$('#readmsg').textContent='No prices could be read from this photo. Try a closer, sharper shot, or add the lines by hand.';return}
     if(out.shop&&!$('#aShop').value)$('#aShop').value=String(out.shop).slice(0,80);
@@ -482,7 +525,7 @@ Rules: prices are in RM, give the price per item as shown (after any promotion s
     for(const x of its.slice(0,20))addLine(String(x.name||'').slice(0,80),x.unit?String(x.unit).slice(0,20):'',typeof x.price==='number'&&x.price>0?x.price:null,x.confidence||'low');
     const unsure=its.filter(x=>x.confidence!=='high'||typeof x.price!=='number').length;
     $('#readmsg').textContent=`Found ${its.length} line${its.length>1?'s':''}. ${unsure?unsure+' need checking (outlined in red). ':''}Check every price before saving.`;
-  }catch(e){$('#readmsg').textContent=e?.code==='rate_limited'?'Too many requests just now. Wait a minute and try again.':e?.code==='not_granted'?'Permission to ask Claude was not given.':'Could not read the photo. Try again, or add the lines by hand.'}
+  }catch(e){$('#readmsg').textContent=e?.msg?e.msg:e?.code==='rate_limited'||e?.status===429?'Too many requests just now. Wait a minute and try again.':e?.code==='not_granted'?'Permission to ask Claude was not given.':'Could not read the photo. Try again, or add the lines by hand.'}
   finally{updateRead()}
 });
 function addLine(name='',unit='',price=null,conf='high'){lines.push({id:Math.random().toString(36).slice(2),name,unit,price,conf,code:null,m:null});drawLines()}
@@ -513,32 +556,30 @@ function problems(){
   if(lines.length&&!ready.length)p.push('match at least one line to an official item and give it a price');
   return {p,ready};
 }
-function validate(){const {p,ready}=problems();const can=!!db&&!!uid;$('#saveBtn').disabled=!can||p.length>0;
+function validate(){const {p,ready}=problems();const can=B.canSave;$('#saveBtn').disabled=!can||p.length>0;
   $('#savemsg').textContent=!lines.length?'':p.length?'Before saving: '+p.join(', ')+'.':`${ready.length} price${ready.length>1?'s':''} ready to save.${lines.length>ready.length?' '+(lines.length-ready.length)+' unmatched or unpriced line(s) will be skipped.':''}`}
 $('#saveBtn').addEventListener('click',async()=>{
-  const {p,ready}=problems();if(p.length||!db||!uid)return;
+  const {p,ready}=problems();if(p.length||!B.canSave)return;
   const shop=$('#aShop').value.trim().slice(0,80),state=$('#aState').value,district=$('#aDist').value.trim().slice(0,60),date=$('#aDate').value;
   const sum=ready.map(l=>`${title(itemBy.get(l.code)[1])} ${rm(l.price)}`).join('; ');
-  if(!await ask(`Save ${ready.length} price${ready.length>1?'s':''} for everyone?`,`${shop}, ${district}, ${state}, seen ${date}: ${sum}. Everyone who opens bolehlah will see these, marked as user prices.`,'Save'))return;
+  if(!await ask(`Save ${ready.length} price${ready.length>1?'s':''} for everyone?`,`${shop}, ${district}, ${state}, seen ${date}: ${sum}. Everyone who opens bolehlah will see these, marked as user prices. Only official prices count as the cheapest.`,'Save'))return;
   $('#saveBtn').disabled=true;
   try{
-    const snap=await db.doc('subs/'+uid).get();const old=snap.exists?(snap.data().entries||[]):[];
     const add=ready.map(l=>({id:Math.random().toString(36).slice(2,10),code:l.code,name:l.name.slice(0,80),price:Math.round(l.price*100)/100,shop,state,district,date,at:Date.now()}));
-    const entries=[...old,...add].slice(-200);
-    await db.doc('subs/'+uid).set({entries});
+    await B.save(add);
     lines=[];drawLines();imgBlob=null;$('#prev').innerHTML='';$('#readmsg').textContent='';$('#file').value='';updateRead();
     toast(`Saved ${add.length} price${add.length>1?'s':''}. Thank you!`);
-  }catch(e){toast('Could not save, so nothing was changed. Adding prices needs Contributor access: ask the page owner to invite you.');validate()}
+  }catch(e){toast(e?.msg||(B.mode==='claude'?'Could not save, so nothing was changed. Adding prices needs Contributor access: ask the page owner to invite you.':'Could not save, so nothing was changed. Please try again.'));validate()}
 });
 function drawMine(){
-  if(!db||!uid){return}
-  const es=(myDoc?.entries||[]).slice().reverse();
+  if(!B.canSave||!$('#mine'))return;
+  const es=B.mine().slice().reverse();
   if(!es.length){$('#mine').innerHTML='<p class="note">You haven\'t shared any prices yet.</p>';return}
   $('#mine').innerHTML=`<table class="stack"><thead><tr><th>Item</th><th>Price</th><th>Shop</th><th>Seen</th><th></th></tr></thead><tbody>`+es.map(e=>`<tr><td>${esc(itemBy.has(e.code)?label(itemBy.get(e.code)):e.name)}</td><td>${rm(e.price)}</td><td>${esc(e.shop)}, ${esc(e.district)}, ${esc(e.state)}</td><td>${esc(e.date)}</td><td><button class="btn alt del" data-id="${esc(e.id)}">Delete</button></td></tr>`).join('')+'</tbody></table>';
   for(const b of document.querySelectorAll('#mine .del'))b.addEventListener('click',async()=>{
     const e=es.find(x=>x.id===b.dataset.id);if(!e)return;
     if(!await ask('Delete this price?',`${itemBy.has(e.code)?title(itemBy.get(e.code)[1]):e.name} at ${rm(e.price)}, ${e.shop}. This cannot be undone.`,'Delete'))return;
-    try{const snap=await db.doc('subs/'+uid).get();const left=(snap.exists?snap.data().entries||[]:[]).filter(x=>x.id!==e.id);await db.doc('subs/'+uid).set({entries:left});toast('Deleted.')}catch(err){toast('Could not delete. Nothing was changed.')}
+    try{await B.del(e);toast('Deleted.')}catch(err){toast(err?.msg||'Could not delete. Nothing was changed.')}
   });
 }
 

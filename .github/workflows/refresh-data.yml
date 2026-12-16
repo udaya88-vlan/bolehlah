@@ -1,0 +1,48 @@
+# Refreshes bolehlah's official prices every day at 9:00 a.m. Malaysia time (01:00 UTC).
+# Downloads KPDN PriceCatcher data, checks it, and commits the new data files.
+# Netlify publishes the site again automatically when this commit lands.
+# If the download fails or the data looks too small, nothing is committed.
+name: Refresh prices
+
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download latest PriceCatcher prices
+        run: node build.mjs
+      - name: Check the data before saving
+        run: |
+          node -e '
+            const m = require("./site/meta.json");
+            console.log(m);
+            if (!(m.prices > 50000 && m.items > 100 && m.shops > 500 && /^\d{4}-\d{2}-\d{2}$/.test(m.latestDate)))
+              { console.error("Data looks wrong, not saving."); process.exit(1) }'
+      - name: Commit new prices
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/prices.csv site/items.json site/shops.json site/meta.json
+          if git diff --cached --quiet -- site/prices.csv site/items.json site/shops.json; then
+            echo "Prices unchanged, nothing to commit."
+          else
+            git commit -m "Refresh prices to $(node -p 'require("./site/meta.json").latestDate')"
+            git push
+          fi

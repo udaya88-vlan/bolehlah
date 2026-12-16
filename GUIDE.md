@@ -56,11 +56,12 @@ Then ask Claude: "republish bolehlah data files". If the download fails, the scr
 
 | Setting (Vercel: project Settings, Environment Variables) | What it does |
 |---|---|
-| `ANTHROPIC_API_KEY` | Your Claude API key, for reading photos. Only Vercel's server sees it. Without it, people can still type prices in by hand. |
+| `DEEPSEEK_API_KEY` | Your DeepSeek API key, for reading photos (model deepseek-flash). Only Vercel's server sees it. Without a photo key, people can still type prices in by hand. |
+| `ANTHROPIC_API_KEY` | Optional. A Claude key, used for photos only if there is no DeepSeek key. |
 | `ADMIN_KEY` | A long password you make up (at least 8 characters). Lets you remove any user price. |
 | `PHOTO_LIMIT_PER_VISITOR`, `PHOTO_LIMIT_PER_DAY` | Optional. Change the photo limits (default 10 and 200). |
 
-Photo reading uses Claude Opus 5.5. If Claude declines to read a photo, the request is automatically retried on a fallback model. Set a monthly spending limit in the Claude Console (console.anthropic.com, Billing / Limits), so the bill can never go above what you choose.
+Photo reading uses DeepSeek (deepseek-flash). DeepSeek is prepaid: it only spends the balance you top up at platform.deepseek.com, so top up a small amount to cap your cost. If the balance runs out, the site says photo reading is paused and people can still type prices in. If you use a Claude key instead, it uses Claude Opus 5.5 with automatic fallback, and you should set a monthly spending limit in the Claude Console.
 
 User prices and the daily counters are stored in Supabase (a Postgres database), added from the Vercel Marketplace under the project's Storage tab. bolehlah creates its two tables by itself the first time it runs, and locks them so they can only be reached through bolehlah's own server code. Without Supabase, the site still works as a price finder only.
 

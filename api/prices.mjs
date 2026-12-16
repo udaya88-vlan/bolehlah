@@ -6,6 +6,7 @@
 // Limits: PRICE_LIMIT_PER_VISITOR prices per visitor per day (default 40), PRICE_LIMIT_PER_DAY for the site (default 1000).
 import { randomBytes } from 'node:crypto'
 import { json, fail, db, visitor, take, num, sha, isAdmin, myDay } from '../lib/shared.mjs'
+import { photoReady } from './read-photo.mjs'
 
 const MAX_LIST = 3000
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n)
@@ -19,7 +20,7 @@ async function guard(fn) {
 }
 
 export function GET() {
-  return guard(async () => json({ entries: await db().list(MAX_LIST), photo: !!process.env.ANTHROPIC_API_KEY }))
+  return guard(async () => json({ entries: await db().list(MAX_LIST), photo: photoReady() }))
 }
 
 export function POST(req) {

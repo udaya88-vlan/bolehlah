@@ -62,7 +62,9 @@ Then ask Claude: "republish bolehlah data files". If the download fails, the scr
 
 Photo reading uses Claude Opus 5.5. If Claude declines to read a photo, the request is automatically retried on a fallback model. Set a monthly spending limit in the Claude Console (console.anthropic.com, Billing / Limits), so the bill can never go above what you choose.
 
-User prices and the daily counters are stored in Redis (Upstash), added from the Vercel Marketplace under the project's Storage tab. Without it, the site still works as a price finder only. Daily limits count visitors by a scrambled form of their IP address, never the address itself.
+User prices and the daily counters are stored in Supabase (a Postgres database), added from the Vercel Marketplace under the project's Storage tab. bolehlah creates its two tables by itself the first time it runs, and locks them so they can only be reached through bolehlah's own server code. Without Supabase, the site still works as a price finder only.
+
+Note: Supabase's free plan pauses a project after a week with no activity. If that happens, adding prices stops working until you press Restore in the Supabase dashboard (the official price finder keeps working). Daily limits count visitors by a scrambled form of their IP address, never the address itself.
 
 ## What it does not do (yet)
 

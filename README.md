@@ -9,7 +9,7 @@ bolehlah ranks every shop's latest official price for an item, cheapest first, f
 | Path | What it is |
 |---|---|
 | `site/index.html` | The app (one page). On Vercel it also offers photo price entry. Inside Claude it adds an online price check. On a plain static host it shows the price finder only. |
-| `api/`, `lib/` | Server code for Vercel: `read-photo` (sends a photo to Claude, with daily limits) and `prices` (shared user prices in Upstash Redis) |
+| `api/`, `lib/` | Server code for Vercel: `read-photo` (sends a photo to Claude, with daily limits) and `prices` (shared user prices in Supabase Postgres) |
 | `vercel.json` | Vercel settings |
 | `.github/workflows/refresh-data.yml` | Daily 9 a.m. MYT price refresh that commits new data |
 | `site/*.json`, `site/prices.csv` | Price data built by `build.mjs` |

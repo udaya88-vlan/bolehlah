@@ -8,9 +8,9 @@
   "type": "commonjs",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
-    "@upstash/redis": "^1.41.1",
     "@vercel/functions": "^4.0.1",
-    "hyparquet": "^1.35.1"
+    "hyparquet": "^1.35.1",
+    "postgres": "^4.3.0"
   },
   "private": true
 }

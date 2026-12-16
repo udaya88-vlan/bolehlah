@@ -1,6 +1,6 @@
 # Refreshes bolehlah's official prices every day at 9:00 a.m. Malaysia time (01:00 UTC).
 # Downloads KPDN PriceCatcher data, checks it, and commits the new data files.
-# Netlify publishes the site again automatically when this commit lands.
+# Vercel publishes the site again automatically when this commit lands.
 # If the download fails or the data looks too small, nothing is committed.
 name: Refresh prices
 

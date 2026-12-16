@@ -413,7 +413,7 @@ function rowHtml(r,i,max,best){
    <div class="p">${rm(r.p)}<small>${when}</small></div></div>`;
 }
 
-// ---------- backend: Claude (artifact) or website server (Netlify) ----------
+// ---------- backend: Claude (artifact) or website server (Vercel) ----------
 const IN_CLAUDE=!!(window.claude&&typeof window.claude.use==='function');
 const PHOTO_PROMPT=`You read Malaysian grocery price tags, shelf labels, receipts, promo flyers and shopping-app screenshots. List every product price you can see.
 Return only JSON: {"shop": string or null, "date": "YYYY-MM-DD" or null, "items": [{"name": string, "unit": string or null, "price": number or null, "confidence": "high" | "medium" | "low"}]}

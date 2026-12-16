@@ -5,7 +5,7 @@
 
 App link: https://claude.ai/artifact/GSD32NrQJCdVAqNDeVUkjm (needs a Claude login)
 
-Public website (no login): your Netlify address, once it is set up (see "Running it on Netlify" below). It has the price finder and adding prices from photos. The online check needs the Claude version. Official prices refresh by themselves every day at 9:00 a.m. Malaysia time (GitHub Actions, `.github/workflows/refresh-data.yml`), even when your computer is off. To refresh now: GitHub repo, Actions tab, "Refresh prices", Run workflow.
+Public website (no login): your Vercel address, once it is set up (see "Running it on Vercel" below). It has the price finder and adding prices from photos. The online check needs the Claude version. Official prices refresh by themselves every day at 9:00 a.m. Malaysia time (GitHub Actions, `.github/workflows/refresh-data.yml`), even when your computer is off. To refresh now: GitHub repo, Actions tab, "Refresh prices", Run workflow.
 
 ## Using it
 
@@ -33,13 +33,13 @@ Public website (no login): your Netlify address, once it is set up (see "Running
 
 ## Who can do what
 
-- **Website (Netlify):** anyone can view prices, read photos and add prices, within the daily limits above. People can delete only the prices they added from their own device.
-- **You (admin):** open your site address with `#admin` on the end (for example `https://your-site.netlify.app/#admin`), go to Help, and enter your admin key. "Remove" buttons then appear next to every user price.
+- **Website (Vercel):** anyone can view prices, read photos and add prices, within the daily limits above. People can delete only the prices they added from their own device.
+- **You (admin):** open your site address with `#admin` on the end (for example `https://your-site.vercel.app/#admin`), go to Help, and enter your admin key. "Remove" buttons then appear next to every user price.
 - **Claude version:** viewers need a Claude login for photo reading and the online check. Adding prices needs Contributor access, which you grant from the Share menu.
 
 ## Refreshing the official prices
 
-**Website:** GitHub does this every morning at 9:00 a.m. Malaysia time. It downloads the new prices, checks them, and saves them to the repo, and Netlify then republishes the site by itself. If the download fails or the data looks too small, nothing is saved and the site keeps its last good prices.
+**Website:** GitHub does this every morning at 9:00 a.m. Malaysia time. It downloads the new prices, checks them, and saves them to the repo, and Vercel then republishes the site by itself. If the download fails or the data looks too small, nothing is saved and the site keeps its last good prices.
 
 **Claude version:** the scheduled task "bolehlah daily price refresh" (Claude app sidebar, under Scheduled) updates it every morning around 9:00 a.m. It runs only while the Claude app is open and the computer is awake.
 
@@ -52,17 +52,17 @@ node build.mjs
 
 Then ask Claude: "republish bolehlah data files". If the download fails, the script stops and nothing changes.
 
-## Running it on Netlify
+## Running it on Vercel
 
-| Setting (Netlify: Site configuration, Environment variables) | What it does |
+| Setting (Vercel: project Settings, Environment Variables) | What it does |
 |---|---|
-| `ANTHROPIC_API_KEY` | Your Claude API key, for reading photos. Only Netlify's server sees it. Without it, people can still type prices in by hand. |
+| `ANTHROPIC_API_KEY` | Your Claude API key, for reading photos. Only Vercel's server sees it. Without it, people can still type prices in by hand. |
 | `ADMIN_KEY` | A long password you make up (at least 8 characters). Lets you remove any user price. |
 | `PHOTO_LIMIT_PER_VISITOR`, `PHOTO_LIMIT_PER_DAY` | Optional. Change the photo limits (default 10 and 200). |
 
 Photo reading uses Claude Opus 5.5. If Claude declines to read a photo, the request is automatically retried on a fallback model. Set a monthly spending limit in the Claude Console (console.anthropic.com, Billing / Limits), so the bill can never go above what you choose.
 
-User prices are stored in Netlify Blobs (Netlify's built-in storage). Daily limits count visitors by a scrambled form of their IP address, never the address itself.
+User prices and the daily counters are stored in Redis (Upstash), added from the Vercel Marketplace under the project's Storage tab. Without it, the site still works as a price finder only. Daily limits count visitors by a scrambled form of their IP address, never the address itself.
 
 ## What it does not do (yet)
 

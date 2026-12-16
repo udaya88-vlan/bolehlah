@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "echo 'No build needed: price data is committed daily by the GitHub Action'",
+  "outputDirectory": "site",
+  "headers": [
+    { "source": "/(.*)\\.csv", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] }
+  ]
+}

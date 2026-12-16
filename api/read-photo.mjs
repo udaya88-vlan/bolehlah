@@ -1,10 +1,10 @@
-// POST /api/read-photo  { image: <base64 JPEG/PNG/WebP>, mediaType }
+// Vercel function: POST /api/read-photo  { image: <base64 JPEG/PNG/WebP>, mediaType }
 // Sends the photo to Claude and returns { shop, date, items: [{ name, unit, price, confidence }] }.
 // The Anthropic API key stays here on the server (ANTHROPIC_API_KEY), never in the page.
 // Limits: PHOTO_LIMIT_PER_VISITOR photos per visitor per day (default 10),
 //         PHOTO_LIMIT_PER_DAY photos for the whole site per day (default 200).
 import Anthropic from '@anthropic-ai/sdk'
-import { json, fail, visitor, take, num } from '../lib/shared.mjs'
+import { json, fail, db, visitor, take, num } from '../lib/shared.mjs'
 
 const MODEL = process.env.PHOTO_MODEL || 'claude-opus-5-5'
 const TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -37,9 +37,8 @@ const SCHEMA = {
   },
 }
 
-export default async (req, context) => {
-  if (req.method !== 'POST') return fail('Use POST.', 405)
-  if (!process.env.ANTHROPIC_API_KEY) return fail("Photo reading isn't switched on yet. You can still type prices in by hand.", 503)
+export async function POST(req) {
+  if (!process.env.ANTHROPIC_API_KEY || !db()) return fail("Photo reading isn't switched on yet. You can still type prices in by hand.", 503)
 
   let body
   try { body = await req.json() } catch { return fail('Send the photo as JSON.') }
@@ -48,7 +47,7 @@ export default async (req, context) => {
   if (!image || !/^[A-Za-z0-9+/=]+$/.test(image)) return fail('No photo received.')
   if (image.length > 3_000_000) return fail('That photo is too large. Try a smaller one.', 413)
 
-  const ok = await take('photo', visitor(context), num(process.env.PHOTO_LIMIT_PER_VISITOR, 10), num(process.env.PHOTO_LIMIT_PER_DAY, 200))
+  const ok = await take('photo', visitor(req), 1, num(process.env.PHOTO_LIMIT_PER_VISITOR, 10), num(process.env.PHOTO_LIMIT_PER_DAY, 200))
   if (!ok) return fail("Today's photo limit has been reached. Please try again tomorrow, or type the prices in by hand.", 429)
 
   const client = new Anthropic()
@@ -91,4 +90,4 @@ export default async (req, context) => {
   }
 }
 
-export const config = { path: '/api/read-photo' }
+export const config = { maxDuration: 60 }

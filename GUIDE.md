@@ -5,7 +5,7 @@
 
 App link: https://claude.ai/artifact/GSD32NrQJCdVAqNDeVUkjm (needs a Claude login)
 
-A test copy on Cloudflare Pages was taken down on 15 Dec 2026. The page still works on a plain website if you host it again later: on a host outside Claude it shows the price finder only.
+Public website (no login, price finder only): https://udaya88-vlan.github.io/bolehlah/ . GitHub refreshes its prices by itself every day at 9:00 a.m. Malaysia time (see .github/workflows/pages.yml), even when your computer is off. To refresh now: GitHub repo, Actions tab, "Publish bolehlah", Run workflow.
 
 ## Using it
 

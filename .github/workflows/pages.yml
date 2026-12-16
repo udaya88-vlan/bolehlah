@@ -1,0 +1,56 @@
+# Publishes the bolehlah website on GitHub Pages.
+# Runs on every push to main, every day at 9:00 a.m. Malaysia time (01:00 UTC),
+# and on demand from the Actions tab. Each run downloads fresh KPDN PriceCatcher
+# data; if the download fails or the data looks too small, nothing is published
+# and the site keeps its last good version.
+name: Publish bolehlah
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download latest PriceCatcher prices
+        run: node build.mjs
+      - name: Check the data before publishing
+        run: |
+          node -e '
+            const m = require("./site/meta.json");
+            console.log(m);
+            if (!(m.prices > 50000 && m.items > 100 && m.shops > 500 && /^\d{4}-\d{2}-\d{2}$/.test(m.latestDate)))
+              { console.error("Data looks wrong, not publishing."); process.exit(1) }'
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
